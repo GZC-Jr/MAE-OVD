@@ -1,0 +1,41 @@
+# Byte-compiled / optimized
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# Environments
+.env
+.venv
+venv/
+ENV/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Logs and checkpoints
+*.log
+*.pth
+work_dirs/
+checkpoints/
+
+# IDE / OS
+.vscode
+.idea
+.DS_Store
+*.py~
+*.sh~
+
+# ONNX export output (optional, remove if you want to track)
+# *.onnx
