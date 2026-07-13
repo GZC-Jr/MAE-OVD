@@ -1,5 +1,5 @@
 # Byte-compiled / optimized
-__pycache__/
+__pycache__
 *.py[cod]
 *$py.class
 *.so
@@ -30,6 +30,9 @@ htmlcov/
 work_dirs/
 checkpoints/
 
+# Local-only model assets (do not commit)
+third_party/
+
 # IDE / OS
 .vscode
 .idea
@@ -39,3 +42,13 @@ checkpoints/
 
 # ONNX export output (optional, remove if you want to track)
 # *.onnx
+
+# Large data subsets (annotations can be 100+ MB)
+data/obj365_*_subset/annotations/
+data/obj365_*_subset/images/
+data/smoke_subset/
+
+# Symlinks to external projects (don't track symlinks)
+yolo_world
+data/obj365_*_subset/images
+data/comparison/

@@ -1,13 +1,14 @@
-# PTT 设计为在「从 YOLO-World 克隆的 conda 环境」中使用，
-# 依赖与 YOLO-World 对齐，便于预训练阶段复用 MMDet 数据与配置。
+# MAE-OVD: MAE-Powered Open-Vocabulary Detection for Anti-UAV
+# Dependencies aligned with YOLO-World for pretraining with MMDet data and configs.
+
 [build-system]
 requires = ["setuptools>=61.0", "wheel", "torch"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ptt"
+name = "mae-ovd"
 version = "0.1.0"
-description = "PTT: BiTL-PAN + IMD for text-guided tracking (NanoTracker)"
+description = "MAE-OVD: MAE-Powered Open-Vocabulary Vision-Language Model for Anti-UAV Detection"
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = [
@@ -31,4 +32,4 @@ dev = ["pytest", "onnx", "onnxruntime", "onnxsim"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["ptt*"]
+include = ["maeovd*"]
