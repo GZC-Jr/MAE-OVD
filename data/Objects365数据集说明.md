@@ -284,7 +284,7 @@ for ann in img_to_anns.get(img_id, []):
     draw.text((x1+2, y1-text_h+1), label, fill=(255, 255, 255))
 
 # 5. 保存可视化结果
-output_path = "/mnt/sdc/V4R/GZC/MAE-OVD/VisGT/Objects365/gt_xxxxxx.jpg"
+output_path = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/VisGT/Objects365/gt_xxxxxx.jpg"
 image.save(output_path, quality=95)
 ```
 
@@ -353,7 +353,7 @@ img_path = osp.join(self.data_prefix['img'], img_info['file_name'])
 # 错误: data_prefix 多套了一层 'images/'
 dataset = dict(
     type='YOLOv5Objects365V1Dataset',
-    data_root='/mnt/sdc/V4R/GZC/MAE-OVD/data/obj365_50k_subset',
+    data_root='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_50k_subset',
     ann_file='annotations/annotations.json',
     data_prefix=dict(img='images/'),  # ❌ file_name 里已经有 images/ 了
 )
@@ -367,7 +367,7 @@ dataset = dict(
 # 方案 A: data_root 指向 subset 目录(里面带 images/ 软链),data_prefix=''
 dataset = dict(
     type='YOLOv5Objects365V1Dataset',
-    data_root='/mnt/sdc/V4R/GZC/MAE-OVD/data/obj365_50k_subset',
+    data_root='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_50k_subset',
     ann_file='annotations/annotations.json',
     data_prefix=dict(img=''),  # ✅
 )
@@ -451,7 +451,7 @@ data/
 
 | 来源 | 路径 | 适用 config |
 |------|------|------------|
-| 共享（YOLO-World） | `/mnt/sdc/V4R/GZC/YOLO-World/data/texts/obj365v1_class_texts.json` | smoke / 2k / 50k 三个 config 都用这个 |
+| 共享（YOLO-World） | `/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json` | smoke / 2k / 50k 三个 config 都用这个 |
 | 本地（DuskDataSet） | `/mnt/sdd/DuskDataSet/Train_dataset/Objects365/obj365v1_class_texts.json` | `v2_l_bitl_pan_obj365_5ep_smoke.py` 用这个 |
 
 两个文件内容相同（365 个类别），选哪个都行。**别两个混着改**——以后 class 列表变化时改一个就行。
@@ -465,7 +465,7 @@ data/
 
    ```bash
    ln -s /mnt/sdd/DuskDataSet/Train_dataset/Objects365/train/images \
-         /mnt/sdc/V4R/GZC/MAE-OVD/data/<your_subset>/images
+         /mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/<your_subset>/images
    ```
 3. **写新 config**，三件套 = (`data_root`, `ann_file`, `data_prefix=''`)，**不写 `'images/'`**。
 4. **跑 10.6 的 dry-run 验证**，5 个随机样本 `osp.exists` 全部 True 才能 `torchrun`。

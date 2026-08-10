@@ -1,17 +1,21 @@
 """Baseline-param freeze hook — reverse mirror of TesseraParamwiseWarmup.
 
-Stage A (epoch 0-3): holds BASELINE parameters (YOLO-World pretrained
+Stage A (first freeze_iters): holds BASELINE parameters (YOLO-World pretrained
 weights) at ``lr=0`` so they are not updated, while the new
 TesseraPAN modules (zero-initialised) learn the data distribution.
 
-Stage B (epoch 3-13): linearly ramps baseline ``lr`` from 0 back to
+Stage B (ramp_iters): linearly ramps baseline ``lr`` from 0 back to
 ``initial_lr`` (``base_lr * initial_lr_mult``), so the inherited
 RepVL-PAN topology and the YOLO-World head blend back in gradually
 instead of being jerked on at full lr.
 
-Stage C (epoch 13+): baseline runs at its nominal lr (the one
+Stage C (after ramp): baseline runs at its nominal lr (the one
 recorded at ``before_train`` from the param_groups) and the
 TesseraParamwiseWarmup / main scheduler take over.
+
+Fixed: uses ``freeze_iters`` and ``ramp_iters`` (iteration counts) instead
+of ``freeze_epochs`` and ``ramp_epochs`` (epoch counts) to avoid dataset-size
+scaling issues.
 
 Critical implementation note
 ----------------------------
@@ -19,22 +23,11 @@ Critical implementation note
 ``before_train_iter`` and **overwrites every param_group's ``lr``
 field with ``np.interp``**, ignoring any ``lr_mult`` mutation.
 
-Earlier versions of this hook (and ``TesseraParamwiseWarmup``) only
-touched ``lr_mult`` — but ``YOLOv5ParamSchedulerHook`` does not look
-at ``lr_mult`` at all, so those changes never reached the optimizer.
-
-To be effective this hook must therefore run **after**
-``YOLOv5ParamSchedulerHook`` at every iteration. We do that by:
-
-  1. setting ``priority = HIGHEST (0)`` (highest hook priority runs
-     *last* in mmengine's numeric priority convention), AND
-  2. running in ``before_train_iter`` (per-iter, after the LR
-     scheduler) to overwrite ``group['lr']`` to the freeze / ramp
-     target.
-
-We also run at ``before_train`` (so the lr is locked before the first
-optimizer step) and at ``before_train_epoch`` (so freezing survives the
-``before_train_iter`` overwrite without needing a per-iter hook).
+To be effective this hook therefore runs **after**
+``YOLOv5ParamSchedulerHook`` at every iteration by setting
+``priority = 'LOWEST'`` (lowest priority runs last in mmengine's
+numeric convention) and implementing ``before_train_iter`` to
+overwrite ``group['lr']`` to the freeze / ramp target.
 
 Identifying baseline params
 ----------------------------
@@ -57,9 +50,9 @@ In any TesseraPAN config::
     custom_hooks = [
         dict(type='EMAHook', ...),
         dict(type='TesseraParamwiseWarmup',
-             warmup_epochs=3, ramp_epochs=10, target_lr_mult=0.01),
+             warmup_iters=1000, ramp_iters=2000, target_lr_mult=0.01),
         dict(type='BaselineParamwiseFreeze',
-             freeze_epochs=3, ramp_epochs=10, priority='HIGHEST'),
+             freeze_iters=1000, ramp_iters=5000, priority='LOWEST'),
     ]
 """
 from __future__ import annotations
@@ -105,12 +98,12 @@ class BaselineParamwiseFreeze(Hook):
     priority = 'LOWEST'
 
     def __init__(self,
-                 freeze_epochs: int = 3,
-                 ramp_epochs: int = 10) -> None:
-        if freeze_epochs < 0 or ramp_epochs < 0:
-            raise ValueError('freeze_epochs and ramp_epochs must be >= 0')
-        self.freeze_epochs = int(freeze_epochs)
-        self.ramp_epochs = int(ramp_epochs)
+                 freeze_iters: int = 1000,
+                 ramp_iters: int = 5000) -> None:
+        if freeze_iters < 0 or ramp_iters < 0:
+            raise ValueError('freeze_iters and ramp_iters must be >= 0')
+        self.freeze_iters = int(freeze_iters)
+        self.ramp_iters = int(ramp_iters)
         # Map id(tensor) -> fully-qualified name, populated lazily.
         self._param_id_to_name: Dict[int, str] = {}
         # Map group index -> base lr (the lr recorded before any freeze).
@@ -142,16 +135,13 @@ class BaselineParamwiseFreeze(Hook):
             return ''
         return self._param_id_to_name.get(id(params[0]), '')
 
-    def _target_lr_for_epoch(self, epoch: int, orig_lr: float) -> float:
-        """Compute the target lr for a baseline param group at this epoch."""
-        if epoch < self.freeze_epochs - 1:    # epoch 0,1,2 → freeze fully
+    def _target_lr_for_iter(self, cur_iter: int, orig_lr: float) -> float:
+        """Compute the target lr for a baseline param group at this iteration."""
+        total_transition = self.freeze_iters + self.ramp_iters
+        if cur_iter < self.freeze_iters:
             return 0.0
-        if epoch < self.freeze_epochs + self.ramp_epochs - 1:
-            # ramp_epochs = number of epochs actually ramping. Spread
-            # across the epochs [freeze_epochs-1, freeze_epochs+ramp_epochs-2].
-            progress = (epoch - (self.freeze_epochs - 1)) / max(
-                self.ramp_epochs, 1)
-            # Clamp in case epoch sits exactly on the boundary.
+        if cur_iter < total_transition:
+            progress = (cur_iter - self.freeze_iters) / max(self.ramp_iters, 1)
             progress = min(max(progress, 0.0), 1.0)
             return orig_lr * progress
         return orig_lr
@@ -159,33 +149,23 @@ class BaselineParamwiseFreeze(Hook):
     def before_train(self, runner) -> None:
         self._ensure_param_name_map(runner)
         optim_wrapper = runner.optim_wrapper
-        # Snapshot the *current* lr as the baseline. YOLOv5ParamSchedulerHook
-        # may have just set initial_lr via setdefault(); we capture whatever
-        # the constructor computed (base_lr * lr_mult).
         for i, group in enumerate(optim_wrapper.optimizer.param_groups):
             name = self._name_of_group(group)
             if self._is_baseline_param(name):
                 self._orig_lr[i] = float(group.get('lr', 0.0))
-        # Apply freeze for epoch 0 immediately.
-        self._apply_freeze_for_epoch(runner, epoch=0)
-
-    def before_train_epoch(self, runner) -> None:
-        self._apply_freeze_for_epoch(runner, epoch=runner.epoch)
+        # Apply freeze for iter 0 immediately.
+        self._apply_freeze_for_iter(runner, cur_iter=0)
 
     def before_train_iter(self, runner, batch_idx: int, data_batch=None) -> None:
-        """Overwrite baseline lr AFTER YOLOv5ParamSchedulerHook.
+        """Overwrite baseline lr AFTER YOLOv5ParamSchedulerHook."""
+        self._apply_freeze_for_iter(runner, cur_iter=runner.iter)
 
-        Without this, the lr the scheduler just set is what reaches
-        the optimizer step. With this, we restore the freeze/ramp target.
-        """
-        self._apply_freeze_for_epoch(runner, epoch=runner.epoch)
-
-    def _apply_freeze_for_epoch(self, runner, epoch: int) -> None:
+    def _apply_freeze_for_iter(self, runner, cur_iter: int) -> None:
         optim_wrapper = runner.optim_wrapper
         for i, group in enumerate(optim_wrapper.optimizer.param_groups):
             if i not in self._orig_lr:
                 continue
-            target_lr = self._target_lr_for_epoch(epoch, self._orig_lr[i])
+            target_lr = self._target_lr_for_iter(cur_iter, self._orig_lr[i])
             group['lr'] = target_lr
 
     def after_train(self, runner) -> None:

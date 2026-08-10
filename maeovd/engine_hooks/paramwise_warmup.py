@@ -1,10 +1,14 @@
 """Paramwise warmup hook for TesseraPAN's new modules.
 
 Holds the **absolute ``lr``** of new TesseraPAN-specific parameters at 0
-for the first ``warmup_epochs`` epochs (so they cannot drift the YOLO-World
-text-visual alignment before they're meaningful), then ramps their ``lr``
-linearly up to ``base_lr * lr_mult`` over ``ramp_epochs`` epochs.
+for the first ``warmup_iters`` iterations, then ramps their ``lr``
+linearly up to ``base_lr * lr_mult`` over ``ramp_iters`` iterations.
 After that the hook stops touching them and the main scheduler takes over.
+
+Fixed: uses ``warmup_iters`` and ``ramp_iters`` (iteration counts) instead
+of ``warmup_epochs`` and ``ramp_epochs`` (epoch counts) to avoid dataset-size
+scaling issues (e.g. on full Obj365 ~609k images, warmup_epochs=1 would
+mean 152,250 iterations of freeze — far too long).
 
 Critical implementation note
 ----------------------------
@@ -12,32 +16,14 @@ Critical implementation note
 ``before_train_iter`` and **directly overwrites every param_group's ``lr``
 field with ``np.interp``** -- it does NOT consult ``lr_mult``.
 
-This hook (and ``BaselineParamwiseFreeze``) therefore both must override
-the absolute ``lr`` (not just ``lr_mult``) and must run AFTER
-``YOLOv5ParamSchedulerHook``. We achieve this by:
+This hook therefore both must override the absolute ``lr`` (not just
+``lr_mult``) and must run AFTER ``YOLOv5ParamSchedulerHook``. We achieve
+this by:
 
-  1. setting ``priority = 'HIGHEST'`` (highest priority runs LAST in
+  1. setting ``priority = 'LOWEST'`` (lowest priority runs LAST in
      mmengine's numeric convention, where lower numbers run earlier),
-  2. implementing ``before_train_iter`` so we re-apply our freeze /
+  2. implementing ``before_train_iter`` so we re-apply the freeze /
      ramp value after the LR scheduler at every iteration.
-
-Lr semantics
-------------
-Each new-module param group is constructed by the YOLO-World
-optimizer constructor with:
-    group['lr'] = base_lr * lr_mult
-              =  base_lr * target_lr_mult  (for new modules)
-              =  e.g. 1.25e-4 * 0.01 = 1.25e-6  (TesseraPAN default)
-
-We capture this as ``orig_lr`` at ``before_train``. Each epoch we set:
-    group['lr'] = orig_lr * ramp_fraction
-where:
-    ramp_fraction = 0                              during warmup_epochs
-    ramp_fraction = (epoch - warmup_epochs) / ramp_epochs   during ramp
-    ramp_fraction = 1                              after warmup+ramp
-
-So at epoch 0 the lr is exactly 0 (the new modules don't move), and once
-we exit the ramp it sits at the constructor's nominal lr.
 """
 from __future__ import annotations
 
@@ -84,20 +70,18 @@ class TesseraParamwiseWarmup(Hook):
     priority = 'LOWEST'
 
     def __init__(self,
-                 warmup_epochs: int = 5,
-                 ramp_epochs: int = 5,
+                 warmup_iters: int = 1000,
+                 ramp_iters: int = 2000,
                  target_lr_mult: float = 0.1) -> None:
-        if warmup_epochs < 0 or ramp_epochs < 0:
-            raise ValueError('warmup_epochs and ramp_epochs must be >= 0')
-        self.warmup_epochs = int(warmup_epochs)
-        self.ramp_epochs = int(ramp_epochs)
+        if warmup_iters < 0 or ramp_iters < 0:
+            raise ValueError('warmup_iters and ramp_iters must be >= 0')
+        self.warmup_iters = int(warmup_iters)
+        self.ramp_iters = int(ramp_iters)
         self.target_lr_mult = float(target_lr_mult)
         # Map id(tensor) -> fully-qualified name.
         self._param_id_to_name: Dict[int, str] = {}
         # Map group index -> the lr the YOLO-World constructor set for
-        # this group (i.e. base_lr * lr_mult). The target_lr_mult arg is
-        # retained only for backwards-compat documentation; the actual
-        # ramp target is whatever the constructor wrote.
+        # this group (i.e. base_lr * lr_mult).
         self._orig_lr: Dict[int, float] = {}
 
     def _is_new_module_param(self, name: str) -> bool:
@@ -118,12 +102,12 @@ class TesseraParamwiseWarmup(Hook):
             return ''
         return self._param_id_to_name.get(id(params[0]), '')
 
-    def _ramp_fraction_for_epoch(self, epoch: int) -> float:
-        """Return 0..1 fraction of nominal lr for new modules at this epoch."""
-        if epoch < self.warmup_epochs:
+    def _ramp_fraction_for_iter(self, cur_iter: int) -> float:
+        """Return 0..1 fraction of nominal lr for new modules at this iteration."""
+        if cur_iter < self.warmup_iters:
             return 0.0
-        if epoch < self.warmup_epochs + self.ramp_epochs:
-            return (epoch - self.warmup_epochs) / max(self.ramp_epochs, 1)
+        if cur_iter < self.warmup_iters + self.ramp_iters:
+            return (cur_iter - self.warmup_iters) / max(self.ramp_iters, 1)
         return 1.0
 
     def before_train(self, runner) -> None:
@@ -133,27 +117,19 @@ class TesseraParamwiseWarmup(Hook):
             name = self._name_of_group(group)
             if self._is_new_module_param(name):
                 self._orig_lr[i] = float(group.get('lr', 0.0))
-        # Apply freeze for epoch 0 immediately.
-        self._apply_warmup(runner, epoch=0)
-
-    def before_train_epoch(self, runner) -> None:
-        self._apply_warmup(runner, epoch=runner.epoch)
+        # Apply freeze for iter 0 immediately.
+        self._apply_warmup(runner, cur_iter=0)
 
     def before_train_iter(self,
                           runner,
                           batch_idx: int,
                           data_batch=None) -> None:
-        """Re-apply the warmup/ramp lr AFTER YOLOv5ParamSchedulerHook.
+        """Re-apply the warmup/ramp lr AFTER YOLOv5ParamSchedulerHook."""
+        self._apply_warmup(runner, cur_iter=runner.iter)
 
-        The main scheduler runs first (priority=LOW=70) and resets
-        ``group['lr']`` to its cosine ramp. We then overwrite that to
-        the freeze / warmup target.
-        """
-        self._apply_warmup(runner, epoch=runner.epoch)
-
-    def _apply_warmup(self, runner, epoch: int) -> None:
+    def _apply_warmup(self, runner, cur_iter: int) -> None:
         """Set ``group['lr'] = orig_lr * ramp_fraction`` for new modules."""
-        fraction = self._ramp_fraction_for_epoch(epoch)
+        fraction = self._ramp_fraction_for_iter(cur_iter)
         optim_wrapper = runner.optim_wrapper
         for i, group in enumerate(optim_wrapper.optimizer.param_groups):
             if i not in self._orig_lr:

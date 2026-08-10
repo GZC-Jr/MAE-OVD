@@ -17,7 +17,7 @@
 #       configs/test/v2_l_lvis_minival_tessera_lvis_train_test.py \
 #       work_dirs/mae_ovd_v2l_tessera_lvis_50k_50ep_2gpu/epoch_50.pth
 
-_base_ = '/mnt/sdc/V4R/GZC/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.tessera_pan',
@@ -26,7 +26,7 @@ custom_imports = dict(
 )
 
 # Local CLIP model (avoid HuggingFace online).
-text_model_name = '/mnt/sdc/V4R/GZC/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
 
 # ── Model: TesseraPAN neck with v2-L channels ─────────────────────────────
 # num_test_classes=1203 (full LVIS vocab); num_train_classes=80 (head dim).
@@ -70,7 +70,7 @@ coco_val_dataset = dict(
         test_mode=True,
         batch_shapes_cfg=None,
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json',
+    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
     pipeline=_base_.test_pipeline,
 )
 

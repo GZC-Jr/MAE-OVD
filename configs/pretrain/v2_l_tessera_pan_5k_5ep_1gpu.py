@@ -14,7 +14,7 @@
 #     both at priority='HIGHEST'), 3+10 freeze/ramp schedule, so we can
 #     observe what happens when both end on epoch 5.
 
-_base_ = '/mnt/sdc/V4R/GZC/MAE-OVD/configs/pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/configs/pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
 
 # Need to re-declare custom_imports to include BaselineParamwiseFreeze.
 custom_imports = dict(
@@ -39,12 +39,12 @@ obj365_5k_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5Objects365V1Dataset',
-        data_root='/mnt/sdc/V4R/GZC/MAE-OVD/data/obj365_5k_subset',
+        data_root='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_5k_subset',
         ann_file='annotations/annotations.json',
         data_prefix=dict(img=''),
         filter_cfg=dict(filter_empty_gt=False, min_size=16),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/obj365v1_class_texts.json',
+    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
     pipeline=_base_.train_pipeline,
 )
 

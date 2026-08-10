@@ -11,7 +11,7 @@
 # when the ckpt is loaded but not yet trained). After TesseraPAN fine-tuning,
 # the new modules' branches activate and the AP should improve.
 
-_base_ = '/mnt/sdc/V4R/GZC/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 # Register TesseraPAN (and its sub-modules).
 custom_imports = dict(
@@ -21,7 +21,7 @@ custom_imports = dict(
 )
 
 # Local CLIP model (avoid HuggingFace online).
-text_model_name = '/mnt/sdc/V4R/GZC/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
 
 # Model: TesseraPAN neck with v2-L channels.
 # ``num_test_classes=1203`` matches the LVIS evaluation protocol.
@@ -65,7 +65,7 @@ coco_val_dataset = dict(
         test_mode=True,
         batch_shapes_cfg=None,
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json',
+    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
     pipeline=_base_.test_pipeline,
 )
 

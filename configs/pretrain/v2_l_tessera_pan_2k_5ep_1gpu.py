@@ -23,7 +23,7 @@
 # at 1280px so 2 is safe; we could go to 4 but want apples-to-apples
 # with the original failing run).
 
-_base_ = '/mnt/sdc/V4R/GZC/MAE-OVD/configs/pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/configs/pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.tessera_pan',
@@ -47,12 +47,12 @@ obj365_2k_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5Objects365V1Dataset',
-        data_root='/mnt/sdc/V4R/GZC/MAE-OVD/data/obj365_2k_subset',
+        data_root='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_2k_subset',
         ann_file='annotations.json',
         data_prefix=dict(img=''),
         filter_cfg=dict(filter_empty_gt=False, min_size=16),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/obj365v1_class_texts.json',
+    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
     pipeline=_base_.train_pipeline,
 )
 

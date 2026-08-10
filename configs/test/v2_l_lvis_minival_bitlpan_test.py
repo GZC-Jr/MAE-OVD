@@ -1,7 +1,7 @@
 # LVIS minival test config for MAE-OVD v2-L checkpoint (epoch 10)
 # Uses BiTLPAN neck trained in mae_ovd_v2l_50k_50ep_2gpu
 
-_base_ = '/mnt/sdc/V4R/GZC/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 # Register BiTLPAN neck
 custom_imports = dict(
@@ -10,7 +10,7 @@ custom_imports = dict(
 )
 
 # Use local CLIP model
-text_model_name = '/mnt/sdc/V4R/GZC/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
 
 # Model: Use BiTLPAN neck with v2-L channels
 model = dict(
@@ -47,7 +47,7 @@ coco_val_dataset = dict(
         test_mode=True,
         batch_shapes_cfg=None,
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json',
+    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
     pipeline=_base_.test_pipeline,
 )
 

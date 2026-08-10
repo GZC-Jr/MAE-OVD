@@ -2,14 +2,14 @@
 # Uses BiTLPAN neck trained in mae_ovd_v2l_50k_50ep_2gpu
 # Vocab swap: LVIS 1203 -> Objects365 365, so prompt="car" lands on the O365
 # "car" entry instead of LVIS idx 0 "aerosol can" via fallback.
-_base_ = '/mnt/sdc/V4R/GZC/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.bitl_pan'],
     allow_failed_imports=False,
 )
 
-text_model_name = '/mnt/sdc/V4R/GZC/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
 
 model = dict(
     backbone=dict(
@@ -30,8 +30,8 @@ model = dict(
 )
 
 # Test on obj365 unseen split
-_obj365_data_root = '/mnt/sdc/V4R/GZC/MAE-OVD/data/obj365_50k_subset'
-_obj365_ann = '/mnt/sdc/V4R/GZC/MAE-OVD/data/obj365_2k_subset/unseen_annotations.json'
+_obj365_data_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_50k_subset'
+_obj365_ann = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_2k_subset/unseen_annotations.json'
 
 coco_val_dataset = dict(
     _delete_=True,
@@ -45,7 +45,7 @@ coco_val_dataset = dict(
         batch_shapes_cfg=None,
         filter_cfg=dict(filter_empty_gt=False, min_size=32),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/obj365v1_class_texts.json',
+    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
     pipeline=_base_.test_pipeline,
 )
 
@@ -62,4 +62,4 @@ val_evaluator = dict(
 )
 test_evaluator = val_evaluator
 
-load_from = '/mnt/sdc/V4R/GZC/MAE-OVD/work_dirs/mae_ovd_v2l_50k_50ep_2gpu/epoch_20.pth'
+load_from = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/work_dirs/mae_ovd_v2l_50k_50ep_2gpu/epoch_20.pth'

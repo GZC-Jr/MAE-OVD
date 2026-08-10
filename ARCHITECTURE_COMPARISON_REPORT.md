@@ -1,6 +1,6 @@
 # MAE-OVD vs YOLO-World 开放词汇目标检测架构深度对比报告
 
-> 本报告基于对两个项目源码的逐模块分析，覆盖：`/mnt/sdc/V4R/GZC/MAE-OVD` 和 `/mnt/sdc/V4R/GZC/YOLO-World`  
+> 本报告基于对两个项目源码的逐模块分析，覆盖：`/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD` 和 `/mnt/sdc/V4R/GZC/workspace/code/YOLO-World`  
 > 代码引用格式：`path/to/file.py:L行号`
 
 ---

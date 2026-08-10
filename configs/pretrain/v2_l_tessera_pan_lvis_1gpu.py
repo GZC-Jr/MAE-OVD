@@ -13,7 +13,7 @@
 # Pipeline, TesseraPAN neck, optimizer hyperparams, EMA, and warmup all
 # inherit from v2_l_tessera_pan_lvis_2gpu.py unchanged.
 
-_base_ = '/mnt/sdc/V4R/GZC/MAE-OVD/configs/pretrain/v2_l_tessera_pan_lvis_2gpu.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/configs/pretrain/v2_l_tessera_pan_lvis_2gpu.py'
 
 # ── Single-GPU launch: batch 2, LR-scaled ───────────────────────────────
 train_batch_size_per_gpu = 2
@@ -38,7 +38,7 @@ train_dataloader = dict(
                 data_prefix=dict(img=''),
                 filter_cfg=dict(filter_empty_gt=True, min_size=32),
             ),
-            class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json',
+            class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
             pipeline=_base_.train_pipeline,
         )],
         ignore_keys=['classes', 'palette'],

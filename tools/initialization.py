@@ -43,12 +43,12 @@ from typing import Dict, List, Optional, Tuple
 
 # Make Trackers comparison module importable so the loader wrappers can use the
 # upstream Trackers implementations.
-for _p in ("/mnt/sdc/V4R/GZC/Trackers", "/mnt/sdc/V4R/GZC/Trackers/comparison/data"):
+for _p in ("/mnt/sdc/V4R/GZC/workspace/code/Trackers", "/mnt/sdc/V4R/GZC/workspace/code/Trackers/comparison/data"):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
 # Make MAE-OVD itself importable so `data.comparison.*` is found as a package.
-_MAE_OVD_ROOT = "/mnt/sdc/V4R/GZC/MAE-OVD"
+_MAE_OVD_ROOT = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD"
 if _MAE_OVD_ROOT not in sys.path:
     sys.path.insert(0, _MAE_OVD_ROOT)
 
@@ -68,10 +68,10 @@ except ImportError:  # pragma: no cover - visualization is optional
 
 
 # Default paths
-DEFAULT_CONFIG = "/mnt/sdc/V4R/GZC/MAE-OVD/configs/test/v2_l_obj365v1_bitlpan_test.py"
-DEFAULT_CHECKPOINT = "/mnt/sdc/V4R/GZC/MAE-OVD/work_dirs/mae_ovd_v2l_50k_50ep_2gpu/epoch_20.pth"
+DEFAULT_CONFIG = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/configs/test/v2_l_obj365v1_bitlpan_test.py"
+DEFAULT_CHECKPOINT = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/work_dirs/mae_ovd_v2l_50k_50ep_2gpu/epoch_20.pth"
 DEFAULT_DATASET_ROOT = "/mnt/sdd/DuskDataSet/WebUAV-3M/Dataset"
-DEFAULT_OUTPUT_DIR = "/mnt/sdc/V4R/GZC/MAE-OVD/data/comparison/init_results"
+DEFAULT_OUTPUT_DIR = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/comparison/init_results"
 
 # Default splits per dataset (uppercase / lowercase depends on the loader)
 DEFAULT_SPLITS = {
@@ -147,7 +147,7 @@ def discover_datasets() -> List[str]:
     from data.comparison._base import dataset_path
 
     candidates = []
-    comparison_root = "/mnt/sdc/V4R/GZC/MAE-OVD/data/comparison"
+    comparison_root = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/comparison"
     if not os.path.isdir(comparison_root):
         return candidates
     for entry in sorted(os.listdir(comparison_root)):

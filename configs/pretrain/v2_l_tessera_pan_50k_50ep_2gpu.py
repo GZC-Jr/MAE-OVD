@@ -36,7 +36,7 @@
 # Hardware: 2 GPUs, batch_size_per_gpu=4, effective batch = 8.
 # Launch:   bash tools/dist_train.sh configs/pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py 2
 
-_base_ = '/mnt/sdc/V4R/GZC/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.tessera_pan',
@@ -58,10 +58,10 @@ weight_decay = 0.025
 warmup_mim_iter = 1000             # keep warmup ramp active through epoch 2
 
 # Official YOLO-World v2-l 1280ft checkpoint.
-load_from = '/mnt/sdc/V4R/GZC/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+load_from = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 
 # Local CLIP to avoid HuggingFace online.
-text_model_name = '/mnt/sdc/V4R/GZC/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
 
 # ── *** The single architectural diff: TesseraPAN *** ─────────────────────
 model = dict(
@@ -105,7 +105,7 @@ train_pipeline = [
     dict(type='YOLOv5HSVRandomAug'),
     dict(type='mmdet.RandomFlip', prob=0.5),
     dict(type='RandomLoadText',
-         text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/obj365v1_class_texts.json',
+         text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
          prompt_format='{}', num_neg_samples=(80, 80), max_num_samples=80),
     dict(type='mmdet.PackDetInputs',
          meta_keys=('img_id', 'img_path', 'ori_shape', 'img_shape',
@@ -117,12 +117,12 @@ obj365_50k_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5Objects365V1Dataset',
-        data_root='/mnt/sdc/V4R/GZC/MAE-OVD/data/obj365_50k_subset',
+        data_root='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_50k_subset',
         ann_file='annotations/annotations.json',
         data_prefix=dict(img=''),
         filter_cfg=dict(filter_empty_gt=False, min_size=16),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/obj365v1_class_texts.json',
+    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
     pipeline=train_pipeline,
 )
 

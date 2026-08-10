@@ -13,9 +13,9 @@ This script proves the three core invariants of TesseraPAN:
         actually compute something (i.e., are not dead code).
 
 Usage:
-    PYTHONPATH=/mnt/sdc/V4R/GZC/MAE-OVD \
+    PYTHONPATH=/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD \
     /home/user/.conda/envs/yoloworld/bin/python3.9 \
-    /mnt/sdc/V4R/GZC/MAE-OVD/tools/validate_tessera_pan.py
+    /mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/tools/validate_tessera_pan.py
 
 Exit code 0 means all three invariants hold.
 """
@@ -30,9 +30,9 @@ import torch
 from maeovd.models.necks.tessera_pan import TesseraPAN
 from yolo_world.models.necks.yolo_world_pafpn import YOLOWorldPAFPN
 
-REPO_ROOT = Path('/mnt/sdc/V4R/GZC/MAE-OVD')
+REPO_ROOT = Path('/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD')
 CKPT_PATH = Path(
-    '/mnt/sdc/V4R/GZC/YOLO-World/weights/'
+    '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/'
     'yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth')
 
 NECK_KWARGS = dict(

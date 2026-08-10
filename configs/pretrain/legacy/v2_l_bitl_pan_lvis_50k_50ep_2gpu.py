@@ -18,7 +18,7 @@
 # Hardware: 2 GPUs, batch_size_per_gpu=4, effective batch = 8.
 # Launch:   bash tools/dist_train.sh configs/pretrain/v2_l_bitl_pan_lvis_50k_50ep_2gpu.py 2
 
-_base_ = '/mnt/sdc/V4R/GZC/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.bitl_pan'],
@@ -39,10 +39,10 @@ num_classes = 1203
 num_training_classes = 80
 
 # Official YOLO-World v2-l 1280ft checkpoint (obj365v1+goldg pretrained).
-load_from = '/mnt/sdc/V4R/GZC/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+load_from = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 
 # Local CLIP to avoid HuggingFace online.
-text_model_name = '/mnt/sdc/V4R/GZC/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
 
 # ── Model: BiTLPAN neck, 80-class head, 1203-class test vocab ─────────────
 model = dict(
@@ -132,7 +132,7 @@ lvis_train_dataset = dict(
         data_prefix=dict(img=''),
         filter_cfg=dict(filter_empty_gt=False, min_size=32),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json',
+    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
     pipeline=train_pipeline,
 )
 

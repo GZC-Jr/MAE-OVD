@@ -31,7 +31,7 @@
 # Hardware: 2 GPUs, batch_size_per_gpu=4, effective batch = 8.
 # Launch:   bash tools/dist_train.sh configs/pretrain/v2_l_tessera_pan_lvis_2gpu.py 2
 
-_base_ = '/mnt/sdc/V4R/GZC/MAE-OVD/configs/pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/configs/pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.tessera_pan',
@@ -54,9 +54,9 @@ num_training_classes = 80
 num_test_classes = 1203
 
 # ── Checkpoint to fine-tune from ─────────────────────────────────────────
-load_from = '/mnt/sdc/V4R/GZC/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+load_from = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 
-text_model_name = '/mnt/sdc/V4R/GZC/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
 
 # ── Model: TesseraPAN neck + 80-class head ───────────────────────────────
 model = dict(
@@ -94,7 +94,7 @@ train_pipeline = [
     *_base_.last_transform[:-1],
     # LVIS text-prompt transform: samples M=80 nouns from the 1203-class pool.
     dict(type='RandomLoadText',
-         text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json',
+         text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
          prompt_format='{}',
          num_neg_samples=(num_training_classes, num_training_classes),
          max_num_samples=num_training_classes),
@@ -118,7 +118,7 @@ train_pipeline_stage2 = [
          border_val=(114, 114, 114)),
     *_base_.last_transform[:-1],
     dict(type='RandomLoadText',
-         text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json',
+         text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
          prompt_format='{}',
          num_neg_samples=(num_training_classes, num_training_classes),
          max_num_samples=num_training_classes),
@@ -144,7 +144,7 @@ train_dataloader = dict(
                 data_prefix=dict(img=''),
                 filter_cfg=dict(filter_empty_gt=True, min_size=32),
             ),
-            class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json',
+            class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
             pipeline=train_pipeline,
         )],
         ignore_keys=['classes', 'palette'],
@@ -165,7 +165,7 @@ val_dataloader = dict(
             test_mode=True,
             batch_shapes_cfg=None,
         ),
-        class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json',
+        class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
         pipeline=_base_.test_pipeline,
     ),
     batch_size=4,

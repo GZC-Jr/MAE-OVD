@@ -16,7 +16,7 @@
 # the model can score all categories; AP_r is the zero-shot transfer
 # metric.
 
-_base_ = '/mnt/sdc/V4R/GZC/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 # Register TesseraPAN (and its sub-modules).
 custom_imports = dict(
@@ -26,7 +26,7 @@ custom_imports = dict(
 )
 
 # Local CLIP model (avoid HuggingFace online).
-text_model_name = '/mnt/sdc/V4R/GZC/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
 
 # Model: TesseraPAN neck with v2-L channels.
 # num_train_classes=80 matches the M=80 online vocabulary used in
@@ -82,7 +82,7 @@ coco_val_dataset = dict(
         batch_shapes_cfg=None,
     ),
     # FULL 1203-class vocabulary for eval (paper §4.4).
-    class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json',
+    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
     pipeline=_base_.test_pipeline,
 )
 

@@ -4,7 +4,7 @@
 # - Uses CocoMetric (not LVISMetric)
 # - Epoch 10 checkpoint is loaded
 
-_base_ = '/mnt/sdc/V4R/GZC/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 # Register BiTLPAN neck
 custom_imports = dict(
@@ -13,7 +13,7 @@ custom_imports = dict(
 )
 
 # Use local CLIP model
-text_model_name = '/mnt/sdc/V4R/GZC/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
 
 # Model: same BiTLPAN neck, but num_test_classes=365 (full obj365 closed-vocab)
 model = dict(
@@ -35,8 +35,8 @@ model = dict(
 )
 
 # Test on obj365 (not LVIS)
-_obj365_data_root = '/mnt/sdc/V4R/GZC/MAE-OVD/data/obj365_50k_subset'
-_obj365_ann = '/mnt/sdc/V4R/GZC/MAE-OVD/data/obj365_2k_subset/unseen_annotations.json'
+_obj365_data_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_50k_subset'
+_obj365_ann = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_2k_subset/unseen_annotations.json'
 
 # Override val/test dataloader to use CocoDataset on obj365
 coco_val_dataset = dict(
@@ -51,7 +51,7 @@ coco_val_dataset = dict(
         batch_shapes_cfg=None,
         filter_cfg=dict(filter_empty_gt=False, min_size=32),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/YOLO-World/data/texts/obj365v1_class_texts.json',
+    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
     pipeline=_base_.test_pipeline,
 )
 
@@ -69,6 +69,6 @@ val_evaluator = dict(
 )
 test_evaluator = val_evaluator
 
-load_from = '/mnt/sdc/V4R/GZC/MAE-OVD/work_dirs/mae_ovd_v2l_50k_50ep_2gpu/epoch_20.pth'
+load_from = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/work_dirs/mae_ovd_v2l_50k_50ep_2gpu/epoch_20.pth'
 
-work_dir = '/mnt/sdc/V4R/GZC/MAE-OVD/work_dirs/mae_ovd_v2l_50k_50ep_2gpu/test_epoch20_obj365unseen'
+work_dir = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/work_dirs/mae_ovd_v2l_50k_50ep_2gpu/test_epoch20_obj365unseen'

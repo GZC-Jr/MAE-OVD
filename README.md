@@ -98,16 +98,16 @@ conda activate ptt
 which python       # should be /home/user/.conda/envs/ptt/bin/python
 python --version   # 3.9.x
 
-# 2. MAE-OVD depends on three sibling repos that must be importable.
-#    They live at /mnt/sdc/V4R/GZC/{MAE-OVD,YOLO-World}; add them to PYTHONPATH.
-export PYTHONPATH=/mnt/sdc/V4R/GZC/MAE-OVD:/mnt/sdc/V4R/GZC/YOLO-World:/mnt/sdc/V4R/GZC/YOLO-World/third_party/mmyolo:/mnt/sdc/V4R/GZC/YOLO-World/third_party/mmdet:${PYTHONPATH}
+# 2. MAE-OVD depends on its YOLO-World sibling and vendored dependencies.
+#    They live under /mnt/sdc/V4R/GZC/workspace/code; add them to PYTHONPATH.
+export PYTHONPATH=/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/third_party/mmyolo:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/third_party/mmdet:${PYTHONPATH}
 
 # 3. (Optional) editable install for IDE autocomplete
-cd /mnt/sdc/V4R/GZC/MAE-OVD
+cd /mnt/sdc/V4R/GZC/workspace/code/MAE-OVD
 pip install -e .
 
 # 4. Persist the env for future shells
-echo 'export PYTHONPATH=/mnt/sdc/V4R/GZC/MAE-OVD:/mnt/sdc/V4R/GZC/YOLO-World:/mnt/sdc/V4R/GZC/YOLO-World/third_party/mmyolo:/mnt/sdc/V4R/GZC/YOLO-World/third_party/mmdet:${PYTHONPATH}' >> ~/.bashrc
+echo 'export PYTHONPATH=/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/third_party/mmyolo:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/third_party/mmdet:${PYTHONPATH}' >> ~/.bashrc
 ```
 
 If you don't have `ptt` yet, clone it once from `yoloworld`:
@@ -120,14 +120,14 @@ conda create -n ptt --clone yoloworld
 
 | Asset | Path |
 |---|---|
-| YOLO-World v2-l 1280ft pretrained | `/mnt/sdc/V4R/GZC/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth` |
-| Local CLIP (ViT-B/32) | `/mnt/sdc/V4R/GZC/MAE-OVD/third_party/openai/clip-vit-base-patch32/` |
-| MAE ViT-Base pretrained | `/mnt/sdc/V4R/GZC/MAE-OVD/weights/mae_pretrain_vit_base.pth` (328 MB) |
-| YOLO-World class texts (365 classes) | `/mnt/sdc/V4R/GZC/YOLO-World/data/texts/obj365v1_class_texts.json` |
-| YOLO-World class texts (1203 LVIS classes) | `/mnt/sdc/V4R/GZC/YOLO-World/data/texts/lvis_v1_class_texts.json` |
+| YOLO-World v2-l 1280ft pretrained | `/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth` |
+| Local CLIP (ViT-B/32) | `/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32/` |
+| MAE ViT-Base pretrained | `/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/weights/mae_pretrain_vit_base.pth` (328 MB) |
+| YOLO-World class texts (365 classes) | `/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json` |
+| YOLO-World class texts (1203 LVIS classes) | `/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json` |
 | Objects365 v1 train set | `/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train/` |
 | LVIS v1 train set | `/mnt/sdd/DuskDataSet/Train_dataset/LVIS/` (annotations + `train2017/`) |
-| YOLO-World base config (inherited via `_base_`) | `/mnt/sdc/V4R/GZC/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py` |
+| YOLO-World base config (inherited via `_base_`) | `/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py` |
 
 ---
 
@@ -140,7 +140,7 @@ conda create -n ptt --clone yoloworld
 Sanity-check that the model, dataloader, BiTL-PAN forward/backward, EMA hook, optimizer scheduler, and checkpoint save all work end-to-end:
 
 ```bash
-cd /mnt/sdc/V4R/GZC/MAE-OVD
+cd /mnt/sdc/V4R/GZC/workspace/code/MAE-OVD
 python tools/train.py configs/pretrain/v2_l_bitl_pan_smoke_subset.py \
     --work-dir ./work_dirs/smoke_test
 ```
@@ -326,8 +326,8 @@ When tests are added:
 
 ```bash
 conda activate ptt
-export PYTHONPATH=/mnt/sdc/V4R/GZC/MAE-OVD:/mnt/sdc/V4R/GZC/YOLO-World:/mnt/sdc/V4R/GZC/YOLO-World/third_party/mmyolo:/mnt/sdc/V4R/GZC/YOLO-World/third_party/mmdet:${PYTHONPATH}
-cd /mnt/sdc/V4R/GZC/MAE-OVD
+export PYTHONPATH=/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/third_party/mmyolo:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/third_party/mmdet:${PYTHONPATH}
+cd /mnt/sdc/V4R/GZC/workspace/code/MAE-OVD
 pytest tests/ -v
 ```
 

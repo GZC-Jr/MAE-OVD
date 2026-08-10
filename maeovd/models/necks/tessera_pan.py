@@ -84,15 +84,14 @@ class ToASAG(BaseModule):
         nn.init.normal_(self.anchor_proj.weight, mean=0.0, std=0.02)
         self.visual_to_anchor = nn.Conv2d(visual_dim, num_anchors, 1,
                                           bias=True)
-        # ``scale`` initialised to a small positive value (0.01) rather
-        # than zero. With ``scale = 0`` the parameter receives *no* gradient
-        # signal in the first phase of training, so the rest of the neck
-        # adapts around a frozen-identity module -- and once ``scale`` starts
-        # to grow, the surrounding weights are no longer at the
-        # YOLO-World baseline, producing visible loss spikes on the cls
-        # branch. A tiny non-zero initial scale keeps the gradient flowing
-        # so the new module's weights track the rest of the neck smoothly.
-        self.scale = nn.Parameter(torch.full((1,), 0.01))
+        # ``scale = 0`` so ``out = x`` at epoch 0 regardless of random init.
+        # The new module is bit-identical to no-module at iter 0, then
+        # ``TesseraParamwiseWarmup`` grows the absolute ``lr`` of new
+        # params linearly from 0 -- ``scale`` itself picks up gradient as
+        # soon as any forward pass crosses this branch, and the surrounding
+        # neck weights still sit on the YOLO-World baseline during the
+        # freeze+ramp window.
+        self.scale = nn.Parameter(torch.full((1,), 0.0))
 
     def forward(self, x: Tensor, text: Tensor) -> Tensor:
         # x: (B, C, H, W) ; text: (B, L, D_text)
@@ -138,17 +137,17 @@ class CMB(BaseModule):
         # near 0 for typical text-mean magnitudes (|t| ~ O(1) gives
         # sigmoid ~ 1e-5). This keeps the multiplicative gate effectively
         # closed at epoch 0 -- the new branch contributes <0.1% relative
-        # deviation, vs. ~1% with the previous (zero-weight, sigmoid=0.5)
-        # init. The non-trivial gradient on the gate weights lets them
-        # learn to open smoothly once training starts, instead of jumping
-        # from 0.5 to a learned value discontinuously.
+        # deviation. The non-trivial gradient on the gate weights lets them
+        # learn to open smoothly once training starts.
         for m in [self.gate_low, self.gate_high]:
             nn.init.constant_(m.weight, -10.0)
             nn.init.constant_(m.bias, 10.0)
-        # Non-zero initial scale (0.01) so ``scale`` itself receives a
-        # gradient from iter 1; otherwise it is dead at start and any
-        # later growth produces a discontinuous jump in cls alignment.
-        self.scale = nn.Parameter(torch.full((2,), 0.01))
+        # ``scale = 0`` so ``out_a == feat_a`` and ``out_b == feat_b`` at
+        # epoch 0. ``TesseraParamwiseWarmup`` ramps the absolute ``lr`` of
+        # new params (including this ``scale``) from 0, so ``scale`` picks
+        # up gradient as soon as the warmup ends and grows smoothly
+        # without disturbing the YOLO-World baseline during freeze+ramp.
+        self.scale = nn.Parameter(torch.full((2,), 0.0))
         self.c_a = c_a
         self.c_b = c_b
 
@@ -253,12 +252,10 @@ class VLGCSP(MaxSigmoidCSPLayerWithTwoConv):
         self.mid_channels = int(out_channels * expand_ratio)
 
         # ----- New textual self-attention stream (init=0 contribution) -----
-        # Project text from guide_channels -> mid_channels. ``txt_in``
-        # initialised to a tiny non-zero value (not zero) so the textual
-        # branch receives a non-trivial gradient from iter 1; otherwise
-        # the textual path is dead at the start and only kicks in
-        # discontinuously once it grows, disturbing the visual-side
-        # cls alignment.
+        # ``txt_in`` initialised to a small std so the textual path has
+        # non-degenerate activations to backprop through, but ``out_proj``
+        # is zero so the final delta added to the CSP output is exactly
+        # 0 at iter 0 -> output is bit-identical to inherited CSP.
         self.txt_in = nn.Linear(guide_channels, self.mid_channels,
                                 bias=False)
         nn.init.normal_(self.txt_in.weight, mean=0.0, std=1e-3)
@@ -337,10 +334,12 @@ class TIA(BaseModule):
         self.out = nn.Linear(embed_channels, text_channels)
         nn.init.zeros_(self.out.weight)
         nn.init.zeros_(self.out.bias)
-        # Small non-zero initial scale (0.01) for the same reason as the
-        # other TesseraPAN modules: avoid a gradient-dead epoch-0 phase
-        # followed by a discontinuous jump once ``scale`` grows.
-        self.scale = nn.Parameter(torch.full((1,), 0.01))
+        # ``scale = 0`` so ``out == text`` at epoch 0. The textual path is
+        # mathematically closed at iter 0 (the visual-side TIA output is
+        # unused), the surrounding cls head still sits on the YOLO-World
+        # baseline, and ``TesseraParamwiseWarmup`` ramps ``scale``'s
+        # absolute ``lr`` from 0 over the warmup window.
+        self.scale = nn.Parameter(torch.full((1,), 0.0))
 
     def forward(self, text: Tensor,
                 image_feats: Sequence[Tensor]) -> Tensor:
