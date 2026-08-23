@@ -6,11 +6,29 @@
 >
 > **性质**：决策文档，**不是代码改动**。每一条都给"默认建议"，但等 GZC 拍板。
 
+> **2026-08-14 当前裁决**：TesseraPAN 已证明 checkpoint 兼容、初始输出
+> 等价和四模块可训练。修正后的锁定候选在 606 图开发集六指标与 RepVL
+> 持平，但在额外 606 图 image-disjoint audit1 上仅 APs 持平，其余五项各低
+> 0.001，成对审计失败。之后预注册的 4k 完整 Objects365 方向性 probe 在
+> 未观察的 audit2 上六项均高于 RepVL，达到该短预算 gate；这只允许进入
+> 固定预算、多 seed 的后续验证，仍不能宣称替代 RepVL-PAN。第 1--6 节保留为
+> 2026-07-11 的历史推理，不再代表当前实现或实验结论；当前权威实现说明
+> 和结果分别见 `docs/tessera_pan.md` 与本文第 7--9 节。
+
+> **2026-08-13 勘误**：本文关于 `scale=0` 时 scale 本身无法获得梯度的
+> 推导错误。对 `y=x+s f(x)`，`dL/ds=<dL/dy,f(x)>`，并不含 `s`。
+> 当前实现因此将 ToA-SAG/CMB 的 scale 置零以获得严格初始等价，同时保留
+> 首步激活；TIA 现同样采用 `scale=0`，并以小非零 output projection 保证
+> scale 首步、affinity 支路第二步激活。当前权威
+> 说明见 `docs/tessera_pan.md`，下文保留为历史决策记录。
+
 ---
 
 ## 0. 上下文速读（为什么需要这份裁决书）
 
-TesseraPAN 设计了一个很巧的 epoch-0 不变量 —— 在训练起点 forward 输出应当 bit-identical 于 RepVL-PAN，从而保证起点是 YOLO-World v2-l baseline（0.346 LVIS AP），只能往上走。
+TesseraPAN 设计了一个 epoch-0 不变量：训练起点 forward 输出应当
+bit-identical 于 RepVL-PAN，从而从同一个 YOLO-World v2-l checkpoint
+开始。这个不变量只保证起点一致，不保证微调后的 AP 单调上升。
 
 但代码与文档之间**至少存在 5 处不一致**。两份训练日志（2026-07-11 17:20 和 18:51）显示两次都因为训练起点这个不变量没真正成立，导致 epoch 1 出现 `loss_cls` 从 3.36 反弹到 4.99 的漂移，最终两次都没产出 epoch checkpoint 就停了。
 
@@ -352,7 +370,7 @@ default_hooks = dict(
 
 ---
 
-## 6. 总裁决清单（已于 2026-07-11 由 GZC 拍板：整体接受默认建议）
+## 6. 2026-07 历史裁决清单（已被当前实现与第 7--10 节取代）
 
 | # | 问题 | 默认建议 | 改动量 | 状态 |
 |---|---|---|---|---|
@@ -377,9 +395,145 @@ default_hooks = dict(
 | `configs/test/v2_l_lvis_minival_tessera_test.py` | `custom_imports` 加 `engine_hooks`（便于 hook 被 import 时不报错） |
 | `docs/tessera_pan.md` | 全部"bit-identical"改为"near-identity with bounded deviation"；新增"Epoch-0 deviation budget"小节 |
 
-### 待办（实施后但未验证）
+### 2026-07 历史验证状态
 
-- [ ] 跑 `tools/validate_tessera_pan.py` 确认三检查仍 PASS
-- [ ] 跑一个 50-iter 的 smoke 训练，确认 epoch 1 末能产出 `epoch_1.pth`
-- [ ] 写"实验前检查清单"文档，固化 GPU 显存检查、zombie screen 清理等步骤
-- [ ] 杀掉 4 个 7 月 10 日的 `maeovd_365class` zombie screen session
+- [x] `tests/validate_tessera_pan.py`：240 个共享 neck tensors 精确迁移，
+  三尺度初始输出逐元素一致，两步优化覆盖四模块梯度边界。
+- [x] 标签对齐的 Objects365 v1 成对 100-iter smoke：两组 checkpoint、
+  held-out 检测和 BN/权重/模块活性报告均已落盘。
+- [x] 自动审计旧标签协议并作废旧 AP；新 manifest 固定 source hash、prompt
+  hash、seed、拆分和类别顺序。
+- [x] 在开发集完成模块归因并锁定候选超参数；六指标与 RepVL 持平。
+- [x] 在未参与调参的 image-disjoint v1 审计集复核；五项低 0.001，失败。
+- [ ] 运行固定预算的完整 Objects365/LVIS 对照与 forward-only 效率测试。
+
+---
+
+## 7. 2026-08-13 标签对齐 smoke 的最终裁决
+
+### 7.1 为什么旧 smoke 全部作废
+
+旧数据一方面使用简称 categories，导致 `Objects365V1Dataset` 只能按名称
+解析 350/365 个 IDs 并压缩 label；另一方面又把 Objects365 v2 的 annotation
+IDs 配上 v1 categories 表。框、类别名与 prompt 因而语义错位。旧目录
+`work_dirs/tessera_pan_smoke*` 中的检测数字不能用于判断任何 neck。
+
+新协议只从已校验的 `butian_obj_val_v1only.json` 抽样，100 张 adaptation
+图与 606 张 held-out 图在 image ID 和 file name 上均无重叠，categories 为
+`1..365`，名称逐项等于 v1 prompt。输入恢复到 checkpoint 对应的 1280，
+两组共同训练 `cls_contrasts`，Tessera 只额外训练四模块。
+
+### 7.2 成对结果
+
+| Run | AP | AP50 | AP75 | APs | APm | APl |
+|---|---:|---:|---:|---:|---:|---:|
+| Initial RepVL/Tessera | 0.382 | 0.493 | 0.419 | 0.290 | 0.426 | 0.521 |
+| Fine-tuned RepVL | 0.383 | 0.493 | 0.419 | 0.290 | 0.426 | 0.522 |
+| Fine-tuned Tessera | 0.383 | 0.492 | 0.420 | 0.290 | 0.425 | 0.522 |
+
+完整性门槛全部通过：两组 312 个 BN buffers 均未变化；两组继承权重都只有
+12 个共同 `cls_contrasts` tensors 改变；Tessera 的 115 个新增 tensors 均归属
+四模块；四模块均有有限非零梯度并发生参数更新。
+
+性能门槛未全部通过：Tessera 总 AP 与 RepVL 持平、AP75 高 0.001，但 AP50
+和 APm 各低 0.001，且这两项也低于 initial。按事先约定的“六项均不低于
+RepVL 且均不低于 initial”，裁决为 **strict smoke gate failed**。
+
+### 7.3 当前设计决定
+
+1. 保留 TesseraPAN 为实验候选，不能切换默认 neck，也不能在论文中写成已
+   证实的精度改进。
+2. 当前 606 图结果只能作为开发诊断。任何后续模块选择或 LR 调整都必须在
+   一个额外 image-disjoint 审计集上复核，避免对已观察指标做事后拟合。
+3. 即使短 smoke 通过，也只能进入完整 Objects365/LVIS 固定预算对照；不能
+   由 100 iterations 外推论文级替代结论。
+4. Tessera 增加多条注意力与跨尺度路径，孤立 shape probe 曾出现约 3--8x
+   neck-side slowdown。正式替代还必须给出同硬件 forward-only latency/FPS，
+   不能把共享 GPU 上含数据与后处理的 test-loop 时间当作效率证据。
+
+## 8. 2026-08-14 锁定候选与 image-disjoint 审计
+
+开发集归因表明：旧 additive VLG 残差导致 AP50/APm 回退；将门改到整个
+CSP 输出后仍损伤 AP；只关闭 VLG 后 APl 仍低 0.001，而同时关闭 VLG+TIA
+才恢复 RepVL，定位到 TIA 的固定 `scale=0.01` 启动。最终锁定候选把 VLG
+门限制在继承的 language-attention slice 内，并把 TIA 改为零 scale、小非零
+输出支路。候选四模块均 active，BN 和 checkpoint 边界审计通过。
+
+| Split / Run | AP | AP50 | AP75 | APs | APm | APl |
+|---|---:|---:|---:|---:|---:|---:|
+| Development RepVL | 0.383 | 0.493 | 0.419 | 0.290 | 0.426 | 0.522 |
+| Development locked Tessera | 0.383 | 0.493 | 0.419 | 0.290 | 0.426 | 0.522 |
+| Audit RepVL | 0.405 | 0.516 | 0.443 | 0.325 | 0.440 | 0.562 |
+| Audit locked Tessera | 0.404 | 0.515 | 0.442 | 0.325 | 0.439 | 0.561 |
+
+审计集含 606 图、9,943 个有效 instances，与 adaptation/development 两组
+在 image ID 和 file name 上均无交集。锁定后只评测一次；除 APs 外五项各低
+0.001，`work_dirs/tessera_pan_release/evidence/historical_audit1_metric_audit.json` 的裁决为
+**paired audit gate failed**。该 split 从此只能用于报告，不能继续调参。
+
+## 9. 预注册的 4k 全模型方向性 probe
+
+为避免继续在已观察的 606 图开发集或 audit1 上调参，新增第四个固定 split
+`audit2_annotations.json`：606 图、10,043 个 model-valid instances，与前三组
+在 image ID 和 file name 上均无交集。两臂 `iter_4000.pth` 都存在后，运行器
+先创建不可逆的 `audit2_consumed.lock`，再各评测一次；该流程现已完成，audit2
+不能再次用于调参或重跑。
+
+两臂配置为
+`repvl_pan_obj365_full_probe_4k.py` 与
+`tessera_pan_obj365_full_probe_4k.py`，共享完整本地 Objects365 v1 train、官方
+1280 stage-1 Mosaic/RandomAffine 数据流、official v2-L 1280 checkpoint、batch 1、
+seed 3407、4,000 iterations、FP32、`6.25e-5` base LR 和前 1,000 iter 线性
+warmup。继承的 339 个可训练 tensors 在两臂同 LR；Tessera 仅 115 个新增
+tensors 取 `0.01x`。两臂均成功完成 4,000 iter；Tessera 的 ToA-SAG、CMB、
+VLG-CSP、TIA 均报告为 active 且梯度有限。预注册裁决为六个 COCO bbox 指标
+均不低于 RepVL，结果如下：
+
+| Audit2 run | AP | AP50 | AP75 | APs | APm | APl |
+|---|---:|---:|---:|---:|---:|---:|
+| RepVL, iter 4000 | 0.039 | 0.052 | 0.041 | 0.029 | 0.060 | 0.094 |
+| Tessera, iter 4000 | 0.052 | 0.068 | 0.057 | 0.032 | 0.081 | 0.116 |
+| Tessera - RepVL | +0.013 | +0.016 | +0.016 | +0.003 | +0.021 | +0.022 |
+
+六项均通过，`work_dirs/tessera_pan_release/evidence/metric_audit2.json` 的裁决为
+**paired audit gate passed**。这是短预算完整模型训练下的方向性正证据；它不
+推翻 audit1 的失败，不足以替代后续固定预算、多 seed 的 Objects365/LVIS 与
+forward-only 效率评测，也不能据此宣称 Tessera 已可替换 RepVL。
+
+## 10. 待运行的稳定替代验证
+
+4k 全模型 probe 的绝对 AP 与修正后的短 smoke 相差一个数量级，因而不能把
+audit2 中 Tessera 相对 RepVL 的短预算胜出解释为有效检测替代。当前代码已准备
+但尚未预注册或启动如下稳定路径：
+
+1. 先在新的、可重复使用的 `development2` 上分别评测官方初始权重、4k RepVL
+   和 4k Tessera。只有两条 4k 曲线都在六项指标上低于初始权重且 AP 绝对下降
+   至少 0.05，才确认“全模型更新稳定性失败”这一诊断；该判据由
+   `tools/audit_tessera_replacement_diagnostics.py` 固定。
+2. 确认后，同时使用 Objects365 的
+   `repvl_pan_obj365_replacement_frozen_10k.py` /
+   `tessera_pan_obj365_replacement_frozen_10k.py` 与 LVIS 的
+   `repvl_pan_lvis_replacement_frozen_10k.py` /
+   `tessera_pan_lvis_replacement_frozen_10k.py`。每个数据域内两臂共享完整训练集、
+   官方 checkpoint、batch 1、10k iter、1k warmup、共同 `cls_contrasts` 学习率
+   和 frozen BN；继承 detector tensor 的学习率为零，Tessera 仅开放同一组
+   115 个自有 tensor。旧 LVIS config 中的宽泛 `out_proj` 等 optimizer 匹配
+   不进入本协议。
+3. 三个 seed、四个配置、两套训练/评测标注、LVIS 1,203 类 prompt、官方权重、
+   工具脚本和 12 个期望 checkpoint 路径均在训练前写入不可覆写 manifest。
+   Objects365 train 与 `audit3`、LVIS train 与 minival 的 image ID/file name
+   边界分别固定；LVIS minival 是既有标准 benchmark，不冒充全局未观察 split。
+4. 12 个 checkpoint、冻结边界审计和六份 Tessera 四模块活性报告完成后，先在
+   `development2` 做 Objects365 forward-only 对照、在 LVIS train 做 1,203 类
+   forward-only 对照。二者均不能读取最终评测标注。全部完成后才能创建同时
+   消费 Objects365 `audit3` 与 LVIS minival 的单一不可逆 lock。
+5. 两域分别只评测官方初始、三个 RepVL 和三个 Tessera。Objects365 门覆盖六项
+   COCO bbox 指标；LVIS 门覆盖 AP/AP50/AP75/APs/APm/APl/APr/APc/APf 九项。
+   每个 Tessera seed、跨 seed 均值和 paired-bootstrap 下界均不得低于同 seed
+   RepVL 与官方初始。总裁决要求两个精度门都通过且两份 forward-only
+   latency/FPS/memory 报告完整；效率只做透明披露，不事后发明通过阈值。
+
+`audit3_annotations.json` 仍是 reserved/unconsumed，最终 manifest、共享 audit
+lock 和 12 个 checkpoint 目前均不存在；没有正式检测指标、效率指标或替代结论
+可以从这个待运行协议提前推出。外部 PTT 文档也必须继续保持“Tessera 尚未证实
+可替代”的表述，直到该流程实际完成并通过审计。

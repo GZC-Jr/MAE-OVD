@@ -5,17 +5,18 @@ import copy
 import os
 import os.path as osp
 import time
+from collections.abc import Mapping
+from pathlib import Path
 
 import torch
-
 from mmdet.engine.hooks.utils import trigger_visualization_hook
 from mmengine.config import Config, ConfigDict, DictAction
 from mmengine.evaluator import DumpResults
 from mmengine.runner import Runner
-
-from yolo_world.utils.runner_safe_log_env import apply_safe_log_env_patch
 from mmyolo.registry import RUNNERS
 from mmyolo.utils import is_metainfo_lower
+
+from yolo_world.utils.runner_safe_log_env import apply_safe_log_env_patch
 
 
 def parse_args():
@@ -32,6 +33,10 @@ def parse_args():
     parser.add_argument('--wait-time', type=float, default=2)
     parser.add_argument('--fps', action='store_true', help='measure inference FPS')
     parser.add_argument('--fps-max-iter', type=int, default=200)
+    parser.add_argument(
+        '--evidence-provenance',
+        action='store_true',
+        help='record effective evaluation inputs in the MMEngine config log')
     parser.add_argument('--cfg-options', nargs='+', action=DictAction)
     parser.add_argument('--launcher', choices=['none', 'pytorch', 'slurm', 'mpi'], default='none')
     parser.add_argument('--local_rank', '--local-rank', type=int, default=0)
@@ -39,6 +44,44 @@ def parse_args():
     if 'LOCAL_RANK' not in os.environ:
         os.environ['LOCAL_RANK'] = str(args.local_rank)
     return args
+
+
+def _resolve_annotation_path(annotation, data_root=None):
+    path = Path(annotation)
+    if not path.is_absolute() and data_root:
+        path = Path(data_root) / path
+    return path.resolve()
+
+
+def _resolve_test_dataset_annotation(dataset):
+    while isinstance(dataset, Mapping):
+        annotation = dataset.get('ann_file')
+        if annotation is not None:
+            return _resolve_annotation_path(
+                annotation, dataset.get('data_root'))
+        dataset = dataset.get('dataset')
+    raise ValueError(
+        'evidence provenance requires one test dataset annotation')
+
+
+def _record_evidence_provenance(cfg, args):
+    evaluator = cfg.test_evaluator
+    if not isinstance(evaluator, Mapping) or evaluator.get('ann_file') is None:
+        raise ValueError(
+            'evidence provenance requires one evaluator annotation')
+    dataset_annotation = _resolve_test_dataset_annotation(
+        cfg.test_dataloader.dataset)
+    evaluator_annotation = _resolve_annotation_path(evaluator.ann_file)
+    if dataset_annotation != evaluator_annotation:
+        raise ValueError(
+            'test dataset and evaluator annotations differ in evidence mode')
+
+    # These top-level scalar assignments are emitted verbatim in the MMEngine
+    # config log and are subsequently checked by the final evidence auditor.
+    cfg.evidence_config_path = str(Path(args.config).resolve())
+    cfg.evidence_checkpoint_path = str(Path(args.checkpoint).resolve())
+    cfg.evidence_dataset_annotation = str(dataset_annotation)
+    cfg.evidence_evaluator_annotation = str(evaluator_annotation)
 
 
 def main():
@@ -68,7 +111,18 @@ def main():
             'test_evaluator.outfile_prefix': args.json_prefix,
         })
 
+    if args.evidence_provenance:
+        _record_evidence_provenance(cfg, args)
+
+    # mmyolo 0.6's helper does not accept an explicit ``None`` dataloader.
+    # Test-only configs commonly disable validation, so check only configured
+    # dataloaders instead of crashing before the runner is built.
+    val_dataloader = cfg.get('val_dataloader')
+    if val_dataloader is None:
+        cfg.val_dataloader = {}
     is_metainfo_lower(cfg)
+    if val_dataloader is None:
+        cfg.val_dataloader = None
     apply_safe_log_env_patch()
 
     if args.tta:

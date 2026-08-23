@@ -33,8 +33,8 @@
 #      (v11 used ``list(train_pipeline)`` which made stage2 == stage1,
 #      defeating the close-mosaic purpose entirely).
 #
-#   6. TesseraPAN modules start bit-identical to YOLOWorldPAFPN (TesseraPAN
-#      docstring guarantee); with ``scale=0`` they contribute zero residual
+#   6. TesseraPAN starts bit-identical to YOLOWorldPAFPN (TesseraPAN
+#      docstring guarantee); zero residual/output projections ensure the
 #      at iter 0, so the model begins at the YOLO-World v2-l 1280ft
 #      baseline. Custom hooks (BaselineParamwiseFreeze + TesseraParamwiseWarmup)
 #      are kept because they isolate the new-module-warmup phase from the
@@ -80,8 +80,10 @@ text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/cl
 
 # ── Single architectural diff vs. YOLO-World 1280ft: TesseraPAN neck ──────
 # Topology is identical to YOLOWorldPAFPN; all four new sub-modules
-# (ToASAG/CMB/TIA/VLG-CSP) initialise with ``scale=0`` so the forward at
-# iter 0 is bit-identical to no-module. See maeovd/models/necks/tessera_pan.py.
+# ToASAG/CMB/TIA scales and the VLG-CSP output projection initialise at zero,
+# so iter 0 is bit-identical to no-module. TIA uses a small non-zero output
+# projection so its scale receives a first-step gradient. VLG gates only the
+# inherited language-attention slice. See maeovd/models/necks/tessera_pan.py.
 model = dict(
     type='YOLOWorldDetector',
     mm_neck=True,

@@ -44,6 +44,7 @@ class TesseraParamwiseWarmup(Hook):
     NEW_MODULE_KEYS = (
         'tessera_text_anchor',
         'cmb_reduce',
+        'toa_sag',
         'txt_in',
         'txt_blocks',
         'txt_self',
