@@ -533,7 +533,10 @@ audit2 中 Tessera 相对 RepVL 的短预算胜出解释为有效检测替代。
    RepVL 与官方初始。总裁决要求两个精度门都通过且两份 forward-only
    latency/FPS/memory 报告完整；效率只做透明披露，不事后发明通过阈值。
 
-`audit3_annotations.json` 仍是 reserved/unconsumed，最终 manifest、共享 audit
-lock 和 12 个 checkpoint 目前均不存在；没有正式检测指标、效率指标或替代结论
-可以从这个待运行协议提前推出。外部 PTT 文档也必须继续保持“Tessera 尚未证实
-可替代”的表述，直到该流程实际完成并通过审计。
+`audit3_annotations.json` 已被锁定候选与 RepVL control 的一次性配对测量消费，
+证据位于 `work_dirs/tessera_pan_finetune_recovery/release/`。因此它不能再作为
+未来多 seed 正式流程的 untouched final gate；最终 manifest、共享 audit lock 和
+12 个 checkpoint 仍不存在，正式流程需要新的 held-out split 或显式重新注册。
+当前结果证明候选在两个 benchmark 上达到 RepVL 水平，但不构成正式替代结论；
+外部 PTT 文档也必须继续保持“Tessera 尚未证实可替代”的表述，直到新的流程实际
+完成并通过审计。

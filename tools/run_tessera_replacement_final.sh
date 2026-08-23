@@ -24,6 +24,7 @@ OFFICIAL_CKPT="$YOLOW_ROOT/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280f
 
 DEVELOPMENT2_ANN="$REPO_ROOT/data/tessera_pan_replacement_v1val/development2_annotations.json"
 AUDIT3_ANN="$REPO_ROOT/data/tessera_pan_replacement_v1val/audit3_annotations.json"
+AUDIT3_CONSUMED_MARKER="$REPO_ROOT/data/tessera_pan_replacement_v1val/audit3_consumed.json"
 OBJ365_REPVL_CONFIG="$REPO_ROOT/configs/tessera_pan/repvl_pan_obj365_replacement_frozen_10k.py"
 OBJ365_TESSERA_CONFIG="$REPO_ROOT/configs/tessera_pan/tessera_pan_obj365_replacement_frozen_10k.py"
 
@@ -124,6 +125,10 @@ for required in \
     "$LVIS_REPVL_CONFIG" "$LVIS_TESSERA_CONFIG"; do
     test -f "$required"
 done
+if test -f "$AUDIT3_CONSUMED_MARKER"; then
+    echo "Objects365 audit3 has already been consumed; register a fresh held-out split before launching the final protocol." >&2
+    exit 2
+fi
 test -x "$PYTHON_BIN"
 test -f "$DIAGNOSTIC_REPORT"
 if test -e "$FINAL_AUDIT_LOCK"; then

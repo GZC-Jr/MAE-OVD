@@ -6,6 +6,7 @@ from mmdet.datasets import Objects365V1Dataset
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / 'data/tessera_pan_replacement_v1val'
 MANIFEST_PATH = DATA_DIR / 'protocol_manifest.json'
+AUDIT3_CONSUMED_PATH = DATA_DIR / 'audit3_consumed.json'
 PRIOR_MANIFEST_PATH = (REPO_ROOT / 'data/tessera_pan_smoke_v1val/'
                        'protocol_manifest.json')
 PROMPT_PATH = (REPO_ROOT.parent / 'YOLO-World/data/texts/'
@@ -74,6 +75,18 @@ def test_replacement_splits_are_reserved_and_disjoint_from_prior_protocol():
         assert not audit_ids & prior_ids
         assert not development_names & prior_names
         assert not audit_names & prior_names
+
+
+def test_audit3_consumption_record_matches_locked_pair():
+    record = _load_json(AUDIT3_CONSUMED_PATH)
+    assert record['status'] == 'consumed_by_locked_candidate_pair'
+    assert record['annotation'] == (
+        'data/tessera_pan_replacement_v1val/audit3_annotations.json')
+    assert record['candidate']['metrics']['coco/bbox_mAP'] == 0.394
+    assert record['repvl_control']['metrics']['coco/bbox_mAP'] == 0.395
+    assert (REPO_ROOT / record['candidate']['metric_record']).is_file()
+    assert (REPO_ROOT / record['repvl_control']['metric_record']).is_file()
+    assert 'fresh held-out split' in record['reuse_policy']
 
 
 def test_replacement_splits_keep_objects365_v1_label_alignment():

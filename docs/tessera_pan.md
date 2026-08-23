@@ -384,6 +384,24 @@ prediction dump and `semantic_health.json` for diagnosis, but creates no
 no COCO evaluator because scoring four predictions against all 606
 development images would report a meaningless near-zero AP.
 
+## Locked candidate cross-domain check (2026-08-24)
+
+The calibrated 100-iteration candidate was held fixed after the development2
+semantic gate and evaluated once on the Objects365 `audit3` split and once on
+the standard LVIS minival benchmark. It stayed at RepVL level on both domains:
+
+| Split | Tessera AP | RepVL AP | Other registered metrics |
+|---|---:|---:|---|
+| Objects365 audit3 | 0.394 | 0.395 | AP50/AP75: 0.502/0.432 for both; APs/APm/APl: 0.307/0.429/0.544 vs 0.307/0.430/0.545 |
+| LVIS minival | 0.345 | 0.345 | AP50: 0.455 vs 0.454; all other AP/APs/APm/APl/APr/APc/APf values tie |
+
+The complete metric records are cited in
+[`tessera_pan_weights.md`](tessera_pan_weights.md). This is a locked-candidate
+parity check, not the pending multi-seed replacement verdict. Because the
+candidate measurement consumed `audit3`, the draft final protocol cannot reuse
+that split as an untouched gate; a future multi-seed run needs a fresh held-out
+split or an explicit re-registration.
+
 ## Pending stable Objects365/LVIS replacement protocol
 
 The final runner now encodes the required two-domain experiment, but it has
@@ -404,11 +422,14 @@ The immutable manifest hashes both training annotations, both evaluation
 annotations, all four configs, the official checkpoint, validators, and every
 expected checkpoint path before training. Twelve final checkpoints, their
 freeze/trainability audits, and two controlled forward-only reports must
-exist before one shared irreversible audit lock can be created. Objects365
-then uses the still-reserved image-disjoint `audit3`. LVIS uses standard
-minival, which is image-disjoint from LVIS train and locked to one invocation
-for this final protocol; it is not described as a globally unobserved split
-because older experiments have evaluated the standard minival benchmark.
+exist before one shared irreversible audit lock can be created. The original
+draft reserved image-disjoint `audit3` for the Objects365 gate, but that split
+has now been consumed by the locked-candidate check above, so the draft cannot
+be launched unchanged. A replacement split or explicit re-registration is
+required. LVIS uses standard minival, which is image-disjoint from LVIS train
+and locked to one invocation for the final protocol; it is not described as a
+globally unobserved split because older experiments have evaluated the standard
+minival benchmark.
 
 The Objects365 gate covers AP/AP50/AP75/APs/APm/APl. The LVIS gate additionally
 covers APr/APc/APf. In each domain every Tessera seed, the paired mean, and the

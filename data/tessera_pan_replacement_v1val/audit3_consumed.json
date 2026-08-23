@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status": "consumed_by_locked_candidate_pair",
+  "consumed_at": "2026-08-24",
+  "annotation": "data/tessera_pan_replacement_v1val/audit3_annotations.json",
+  "candidate": {
+    "config": "configs/tessera_pan/tessera_pan_obj365_replacement_frozen_10k.py",
+    "checkpoint": "work_dirs/tessera_pan_finetune_recovery/release/tessera_pan_obj365_new_params_iter100_residual0p25.pth",
+    "metrics": {
+      "coco/bbox_mAP": 0.394,
+      "coco/bbox_mAP_50": 0.502,
+      "coco/bbox_mAP_75": 0.432,
+      "coco/bbox_mAP_s": 0.307,
+      "coco/bbox_mAP_m": 0.429,
+      "coco/bbox_mAP_l": 0.544
+    },
+    "metric_record": "work_dirs/tessera_pan_finetune_recovery/release/obj365_tessera_candidate_audit3/20260823_231536/20260823_231536.json"
+  },
+  "repvl_control": {
+    "config": "configs/tessera_pan/repvl_pan_obj365_replacement_frozen_10k.py",
+    "checkpoint": "../YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth",
+    "metrics": {
+      "coco/bbox_mAP": 0.395,
+      "coco/bbox_mAP_50": 0.502,
+      "coco/bbox_mAP_75": 0.432,
+      "coco/bbox_mAP_s": 0.307,
+      "coco/bbox_mAP_m": 0.430,
+      "coco/bbox_mAP_l": 0.545
+    },
+    "metric_record": "work_dirs/tessera_pan_finetune_recovery/release/obj365_repvl_control_audit3/20260823_231835/20260823_231835.json"
+  },
+  "reuse_policy": "Do not use this split as an untouched final gate; re-register a fresh held-out split for a future multi-seed protocol."
+}

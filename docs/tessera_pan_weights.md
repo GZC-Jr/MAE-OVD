@@ -22,8 +22,71 @@ The source training audits additionally record finite gradients and active
 updates for ToA-SAG, CMB, VLG-CSP, and TIA, with all inherited BatchNorm
 statistics unchanged.
 These release claims cover the Objects365 development2 and four-image semantic
-checks only; the fixed-budget LVIS/audit3 replacement protocol remains pending
-and must not be inferred from this checkpoint's Objects365 result.
+checks. A subsequent single-checkpoint cross-domain check on the locked weight
+also recorded parity with the RepVL control on Objects365 audit3 and LVIS
+minival. That check is evidence for this checkpoint only; the fixed-budget
+multi-seed LVIS/Objects365 replacement protocol remains pending and must not be
+inferred from a single candidate.
+
+## Cross-domain evaluation evidence (2026-08-24)
+
+The locked checkpoint was evaluated without further tuning on two held-out
+evaluation paths. The exact MMEngine metric records are retained under
+`work_dirs/tessera_pan_finetune_recovery/release/`.
+
+### Objects365 audit3
+
+The candidate and the official RepVL control used the same `audit3` annotation
+file and the same replacement config family:
+
+| Metric | Tessera | RepVL | Tessera - RepVL |
+|---|---:|---:|---:|
+| AP | 0.394 | 0.395 | -0.001 |
+| AP50 | 0.502 | 0.502 | 0.000 |
+| AP75 | 0.432 | 0.432 | 0.000 |
+| APs | 0.307 | 0.307 | 0.000 |
+| APm | 0.429 | 0.430 | -0.001 |
+| APl | 0.544 | 0.545 | -0.001 |
+
+Evidence:
+
+```text
+candidate: work_dirs/tessera_pan_finetune_recovery/release/obj365_tessera_candidate_audit3/20260823_231536/20260823_231536.json
+control:   work_dirs/tessera_pan_finetune_recovery/release/obj365_repvl_control_audit3/20260823_231835/20260823_231835.json
+```
+
+### LVIS minival
+
+The same candidate was evaluated with the official LVIS minival config. The
+control values below are from the previously completed official RepVL run;
+the candidate and control use the same nine LVIS metrics.
+
+| Metric | Tessera | RepVL | Tessera - RepVL |
+|---|---:|---:|---:|
+| AP | 0.345 | 0.345 | 0.000 |
+| AP50 | 0.455 | 0.454 | +0.001 |
+| AP75 | 0.378 | 0.378 | 0.000 |
+| APs | 0.254 | 0.254 | 0.000 |
+| APm | 0.456 | 0.456 | 0.000 |
+| APl | 0.537 | 0.537 | 0.000 |
+| APr | 0.288 | 0.288 | 0.000 |
+| APc | 0.328 | 0.328 | 0.000 |
+| APf | 0.371 | 0.371 | 0.000 |
+
+Evidence:
+
+```text
+candidate: work_dirs/tessera_pan_finetune_recovery/release/lvis_tessera_candidate/20260823_231258/20260823_231258.json
+control:   work_dirs/tessera_pan_finetune_recovery/release/lvis_repvl_official_ddp/20260823_172253/20260823_172253.json
+```
+
+The Objects365 `audit3` split is now consumed by this one-time locked-candidate
+measurement. It must not be reused as an untouched final gate for a future
+multi-seed study; that study needs a fresh held-out split or an explicitly
+re-registered protocol. The tracked record is
+`data/tessera_pan_replacement_v1val/audit3_consumed.json`, and
+`tools/run_tessera_replacement_final.sh` refuses to launch while that marker is
+present.
 
 ## Supported Command
 
