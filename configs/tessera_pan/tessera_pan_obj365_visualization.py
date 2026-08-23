@@ -3,21 +3,30 @@
 _base_ = './tessera_pan_obj365_smoke_vlg_attention_gate.py'
 
 repo_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
-release_root = f'{repo_root}/work_dirs/tessera_pan_release'
+release_root = f'{repo_root}/work_dirs/tessera_pan_finetune_recovery/release'
 development2_ann = (
     f'{repo_root}/data/tessera_pan_replacement_v1val/'
     'development2_annotations.json')
 
 # This checkpoint keeps the inherited detector frozen, activates all four
-# Tessera modules, and records AP=0.383 on the complete 606-image heldout set.
+# Tessera modules, and records AP=0.380 on the fixed development2 split.
 default_checkpoint = (
-    f'{release_root}/tessera_pan_obj365_v1_attention_gate_iter100.pth')
+    f'{release_root}/tessera_pan_obj365_new_params_iter100_residual0p25.pth')
 default_checkpoint_sha256 = (
-    'e374859531e491541a4c5d5c542d6615c03b7f18f852bd59604ecb4dc2bdbb44')
+    '785a421d7292eb8905ad8a769453097b1a13f8d6a7355e43bb25c4465d903f62')
 metric_evidence = (
-    f'{release_root}/evidence/metric_audit.json')
+    f'{release_root}/development2_standard/20260823_004202/'
+    '20260823_004202.json')
 trainability_evidence = (
-    f'{release_root}/evidence/tessera_trainability.json')
+    f'{repo_root}/work_dirs/tessera_pan_finetune_recovery/'
+    'calibration_new_params_lr1e-7_iter100/tessera_trainability.json')
+checkpoint_audit_evidence = f'{release_root}/checkpoint_audit.json'
+batch_norm_evidence = (
+    f'{repo_root}/work_dirs/tessera_pan_finetune_recovery/'
+    'calibration_new_params_lr1e-7_iter100/batch_norm_freeze.json')
+semantic_evidence = (
+    f'{release_root}/semantic_health_standard/semantic_health.json')
+calibration_evidence = f'{release_root}/residual_calibration.json'
 load_from = default_checkpoint
 
 visualization_protocol = {
@@ -33,6 +42,10 @@ visualization_protocol = {
     'default_checkpoint_sha256': default_checkpoint_sha256,
     'metric_evidence': metric_evidence,
     'trainability_evidence': trainability_evidence,
+    'checkpoint_audit_evidence': checkpoint_audit_evidence,
+    'batch_norm_evidence': batch_norm_evidence,
+    'semantic_evidence': semantic_evidence,
+    'calibration_evidence': calibration_evidence,
     'rejected_checkpoint': (
         f'{repo_root}/work_dirs/tessera_pan_full_probe_4k/'
         'tessera_pan/iter_4000.pth'),

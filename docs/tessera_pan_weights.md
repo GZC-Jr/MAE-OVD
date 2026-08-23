@@ -3,19 +3,27 @@
 This repository retains one approved Tessera-PAN checkpoint:
 
 ```text
-work_dirs/tessera_pan_release/tessera_pan_obj365_v1_attention_gate_iter100.pth
+work_dirs/tessera_pan_finetune_recovery/release/tessera_pan_obj365_new_params_iter100_residual0p25.pth
 ```
 
 Its SHA-256 is:
 
 ```text
-e374859531e491541a4c5d5c542d6615c03b7f18f852bd59604ecb4dc2bdbb44
+785a421d7292eb8905ad8a769453097b1a13f8d6a7355e43bb25c4465d903f62
 ```
 
 It is the locked `TesseraPAN` attention-gated candidate trained for 100
-iterations on the corrected Objects365 v1 protocol. Its complete heldout AP is
-0.383. The retained evidence files record a passing checkpoint audit, frozen
-BatchNorm audit, module trainability audit, and paired development metrics.
+iterations with the new-parameter recovery protocol and a fixed residual
+calibration factor of `0.25`. It records `AP=0.380` on the fixed `development2`
+split and passes the 365-class semantic gate at `39/45` matched classes
+(`86.7%`). The retained evidence files record the checkpoint audit, residual
+calibration report, development metrics, and semantic health report.
+The source training audits additionally record finite gradients and active
+updates for ToA-SAG, CMB, VLG-CSP, and TIA, with all inherited BatchNorm
+statistics unchanged.
+These release claims cover the Objects365 development2 and four-image semantic
+checks only; the fixed-budget LVIS/audit3 replacement protocol remains pending
+and must not be inferred from this checkpoint's Objects365 result.
 
 ## Supported Command
 

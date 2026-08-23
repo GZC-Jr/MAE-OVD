@@ -356,9 +356,11 @@ The apparent label-name failure is not a COCO/Objects365 display-table mix-up:
    mapping.
 4. Keeping the architecture, images, prompts, and visualizer unchanged while
    loading the frozen-detector 100-iteration Tessera checkpoint yields 45
-   geometric matches and 39 correct classes (86.7%). Its complete heldout AP
-   is 0.383, and all ToA-SAG, CMB, VLG-CSP, and TIA modules have recorded
-   finite gradients and parameter updates.
+   geometric matches and 39 correct classes (86.7%). The earlier released
+   checkpoint recorded complete heldout AP 0.383; the calibrated recovery
+   candidate now documented below records development2 AP 0.380. Both runs
+   have finite gradients and parameter updates in ToA-SAG, CMB, VLG-CSP, and
+   TIA.
 
 The operational fix is therefore checkpoint rejection, not post-hoc label
 renaming. Run:
@@ -371,8 +373,8 @@ The canonical checkpoint path, checksum, label-contract requirements, and
 custom-checkpoint validation procedure are in
 [`tessera_pan_weights.md`](tessera_pan_weights.md).
 
-The script defaults to the label-stable, trained
-`work_dirs/tessera_pan_release/tessera_pan_obj365_v1_attention_gate_iter100.pth`.
+The script defaults to the label-stable, calibrated recovery candidate
+`work_dirs/tessera_pan_finetune_recovery/release/tessera_pan_obj365_new_params_iter100_residual0p25.pth`.
 It first verifies the checkpoint checksum, then dumps predictions without
 drawing, proves prompt-order equality, and requires at least 30
 geometric matches plus 75% matched-class accuracy at score 0.3 and IoU 0.5.

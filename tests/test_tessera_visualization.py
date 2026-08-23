@@ -1,3 +1,4 @@
+import hashlib
 import json
 import pickle
 from pathlib import Path
@@ -18,6 +19,14 @@ CONFIG_PATH = (
 def _load_json(path):
     with Path(path).open(encoding='utf-8') as input_file:
         return json.load(input_file)
+
+
+def _sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open('rb') as input_file:
+        for chunk in iter(lambda: input_file.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def test_visualization_config_uses_one_label_aligned_vocabulary():
@@ -48,19 +57,42 @@ def test_visualization_default_checkpoint_has_accuracy_and_activity_evidence():
     protocol = cfg.visualization_protocol
     metric_evidence = _load_json(protocol.metric_evidence)
     trainability_evidence = _load_json(protocol.trainability_evidence)
+    checkpoint_audit = _load_json(protocol.checkpoint_audit_evidence)
+    batch_norm_evidence = _load_json(protocol.batch_norm_evidence)
+    semantic_evidence = _load_json(protocol.semantic_evidence)
+    calibration_evidence = _load_json(protocol.calibration_evidence)
 
     assert Path(protocol.default_checkpoint).is_file()
-    assert Path(protocol.default_checkpoint).parent.name == 'tessera_pan_release'
+    assert Path(protocol.default_checkpoint).parent.name == 'release'
     assert protocol.default_checkpoint_sha256 == (
-        'e374859531e491541a4c5d5c542d6615c03b7f18f852bd59604ecb4dc2bdbb44')
+        '785a421d7292eb8905ad8a769453097b1a13f8d6a7355e43bb25c4465d903f62')
+    assert _sha256(protocol.default_checkpoint) == (
+        protocol.default_checkpoint_sha256)
     assert Path(protocol.default_checkpoint) != Path(
         protocol.rejected_checkpoint)
-    assert metric_evidence['passed'] is True
-    assert metric_evidence['metrics']['finetuned_tessera']['AP'] >= 0.38
-    assert trainability_evidence['all_modules_active'] is True
-    assert set(trainability_evidence['modules']) == {
-        'toa_sag', 'cmb', 'vlg_csp', 'tia'
+    assert metric_evidence['coco/bbox_mAP'] == pytest.approx(0.38)
+    assert metric_evidence['coco/bbox_mAP_50'] == pytest.approx(0.486)
+    assert checkpoint_audit['passed'] is True
+    tessera_audit = checkpoint_audit['reports']['tessera']
+    assert tessera_audit['inherited_tensors_unchanged'] == 848
+    assert set(tessera_audit['allowed_extra_tensors']) == {
+        'ToA-SAG', 'CMB', 'VLG-CSP', 'TIA'
     }
+    assert trainability_evidence['all_modules_active'] is True
+    assert all(
+        module['gradients_finite'] and module['active']
+        for module in trainability_evidence['modules'].values())
+    assert batch_norm_evidence['all_stats_unchanged'] is True
+    assert batch_norm_evidence['changed_buffers'] == {}
+    assert semantic_evidence['gate']['passed'] is True
+    assert semantic_evidence['prompt_count'] == 365
+    health = semantic_evidence['semantic_health']
+    assert health['geometric_matches'] == 45
+    assert health['correct_class_matches'] == 39
+    assert health['semantic_accuracy'] >= 0.85
+    assert calibration_evidence['scale_factor'] == pytest.approx(0.25)
+    assert calibration_evidence['boundary_tensors_scaled'] == 11
+    assert calibration_evidence['all_boundaries_remain_nonzero'] is True
 
 
 def test_semantic_matcher_distinguishes_correct_and_collapsed_labels():

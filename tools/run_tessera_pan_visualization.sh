@@ -12,9 +12,9 @@ export CUDA_VISIBLE_DEVICES
 export PYTHONPATH="$REPO_ROOT:$YOLOW_ROOT:$YOLOW_ROOT/third_party/mmyolo:$YOLOW_ROOT/third_party/mmdet:$REPO_ROOT/third_party/mmyolo${PYTHONPATH:+:$PYTHONPATH}"
 
 CONFIG="$REPO_ROOT/configs/tessera_pan/tessera_pan_obj365_visualization.py"
-RELEASE_ROOT="$REPO_ROOT/work_dirs/tessera_pan_release"
-DEFAULT_CHECKPOINT="$RELEASE_ROOT/tessera_pan_obj365_v1_attention_gate_iter100.pth"
-DEFAULT_CHECKPOINT_SHA256="e374859531e491541a4c5d5c542d6615c03b7f18f852bd59604ecb4dc2bdbb44"
+RELEASE_ROOT="$REPO_ROOT/work_dirs/tessera_pan_finetune_recovery/release"
+DEFAULT_CHECKPOINT="$RELEASE_ROOT/tessera_pan_obj365_new_params_iter100_residual0p25.pth"
+DEFAULT_CHECKPOINT_SHA256="785a421d7292eb8905ad8a769453097b1a13f8d6a7355e43bb25c4465d903f62"
 CHECKPOINT="${1:-${CHECKPOINT:-$DEFAULT_CHECKPOINT}}"
 RUN_STAMP="$(date +%Y%m%d_%H%M%S)"
 OUT_ROOT="${2:-${OUT_ROOT:-$REPO_ROOT/work_dirs/tessera_pan_visualization/$RUN_STAMP}}"
