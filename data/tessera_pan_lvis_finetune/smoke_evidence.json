@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "status": "positive_smoke_evidence_full_lvis_improvement_not_confirmed",
+  "dataset": "LVIS v1",
+  "seed": 3407,
+  "subset": {
+    "images": 512,
+    "annotations": 5752,
+    "sha256": "52ea66522cd0b62df74a9115cf3d049e854756e607951f70b177f2b116baa83b"
+  },
+  "initialization": {
+    "path": "work_dirs/tessera_pan_finetune_recovery/release/tessera_pan_obj365_new_params_iter100_residual0p25.pth",
+    "sha256": "785a421d7292eb8905ad8a769453097b1a13f8d6a7355e43bb25c4465d903f62"
+  },
+  "fine_tune": {
+    "iterations": 500,
+    "batch_size": 1,
+    "lr_schedule": "inherited LinearLR warmup through iter 1000",
+    "gpu": "0",
+    "checkpoint": "work_dirs/tessera_pan_lvis_small_finetune_v2/iter_500.pth",
+    "checkpoint_sha256": "8aa5771cfc0305e26c7dc73202d599be048eb4a2335d6be9bb365d114615f6d5",
+    "trainable": "cls_contrasts plus Tessera-owned tensors",
+    "frozen": "inherited detector and BatchNorm running statistics"
+  },
+  "metrics": {
+    "baseline": {
+      "AP": 0.445,
+      "AP50": 0.587,
+      "AP75": 0.488,
+      "APs": 0.325,
+      "APm": 0.535,
+      "APl": 0.650,
+      "APr": 0.415,
+      "APc": 0.427,
+      "APf": 0.451
+    },
+    "after_500_iters": {
+      "AP": 0.449,
+      "AP50": 0.592,
+      "AP75": 0.489,
+      "APs": 0.331,
+      "APm": 0.536,
+      "APl": 0.645,
+      "APr": 0.414,
+      "APc": 0.437,
+      "APf": 0.453
+    },
+    "delta": {
+      "AP": 0.004,
+      "AP50": 0.005,
+      "AP75": 0.001,
+      "APs": 0.006,
+      "APm": 0.001,
+      "APl": -0.005,
+      "APr": -0.001,
+      "APc": 0.010,
+      "APf": 0.002
+    }
+  },
+  "classifier_only_control": {
+    "initialization": "work_dirs/tessera_pan_finetune_recovery/release/tessera_pan_obj365_new_params_iter100_residual0p25.pth",
+    "config": "configs/tessera_pan/tessera_pan_lvis_classifier_finetune.py",
+    "iterations": 500,
+    "batch_size": 1,
+    "gpu": "0",
+    "trainable": "shared cls_contrasts only",
+    "frozen": "detector, Tessera-owned tensors, and BatchNorm running statistics",
+    "checkpoint": "work_dirs/tessera_pan_lvis_classifier_finetune_run1/iter_500.pth",
+    "checkpoint_sha256": "6d45eddadc252e7f8ed0271010ea0601fc05f1199a957cd82700c5e6228e24cb",
+    "baseline_metrics_file": "work_dirs/tessera_pan_lvis_classifier_run1_baseline/20260825_111203/20260825_111203.json",
+    "after_metrics_file": "work_dirs/tessera_pan_lvis_classifier_run1_after/20260825_111800/20260825_111800.json",
+    "baseline_AP": 0.445,
+    "after_AP": 0.445,
+    "delta_AP": 0.0,
+    "after_metrics": {
+      "AP": 0.445,
+      "AP50": 0.589,
+      "AP75": 0.488,
+      "APs": 0.326,
+      "APm": 0.534,
+      "APl": 0.650
+    },
+    "resource_observation": {
+      "training_peak_gib_logger": 6.05,
+      "evaluation_peak_gib_logger": 1.2,
+      "oom": false
+    },
+    "conclusion": "primary_AP_improvement_not_observed"
+  },
+  "full_minival": {
+    "images": 4809,
+    "annotation_file": "/mnt/sdd/DuskDataSet/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json",
+    "baseline_source": "docs/tessera_pan_weights.md",
+    "checkpoint": "work_dirs/tessera_pan_lvis_small_finetune_v2/iter_500.pth",
+    "metrics_file": "work_dirs/tessera_pan_lvis_full_eval_after/20260824_190005/20260824_190005.json",
+    "log_file": "work_dirs/tessera_pan_lvis_full_eval_after/20260824_190005/20260824_190005.log",
+    "baseline": {
+      "AP": 0.345,
+      "AP50": 0.455,
+      "AP75": 0.378,
+      "APs": 0.254,
+      "APm": 0.456,
+      "APl": 0.537,
+      "APr": 0.288,
+      "APc": 0.328,
+      "APf": 0.371
+    },
+    "after_500_iters": {
+      "AP": 0.344,
+      "AP50": 0.454,
+      "AP75": 0.376,
+      "APs": 0.257,
+      "APm": 0.456,
+      "APl": 0.525,
+      "APr": 0.285,
+      "APc": 0.326,
+      "APf": 0.370
+    },
+    "delta": {
+      "AP": -0.001,
+      "AP50": -0.001,
+      "AP75": -0.002,
+      "APs": 0.003,
+      "APm": 0.000,
+      "APl": -0.012,
+      "APr": -0.003,
+      "APc": -0.002,
+      "APf": -0.001
+    },
+    "conclusion": "full_lvis_improvement_not_confirmed"
+  },
+  "resource_observation": {
+    "training_peak_gib_approx": 6.0,
+    "evaluation_peak_gib_approx": 1.2,
+    "oom": false,
+    "other_gpus_used": false
+  }
+}

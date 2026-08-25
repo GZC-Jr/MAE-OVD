@@ -115,12 +115,18 @@ def main():
         _record_evidence_provenance(cfg, args)
 
     # mmyolo 0.6's helper does not accept an explicit ``None`` dataloader.
-    # Test-only configs commonly disable validation, so check only configured
-    # dataloaders instead of crashing before the runner is built.
+    # Test-only configs commonly disable training and validation, so check
+    # only configured dataloaders instead of crashing before the runner is
+    # built, then restore the semantic ``None`` values for Runner.
+    train_dataloader = cfg.get('train_dataloader')
     val_dataloader = cfg.get('val_dataloader')
+    if train_dataloader is None:
+        cfg.train_dataloader = {}
     if val_dataloader is None:
         cfg.val_dataloader = {}
     is_metainfo_lower(cfg)
+    if train_dataloader is None:
+        cfg.train_dataloader = None
     if val_dataloader is None:
         cfg.val_dataloader = None
     apply_safe_log_env_patch()
