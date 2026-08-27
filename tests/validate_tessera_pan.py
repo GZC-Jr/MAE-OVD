@@ -1,6 +1,6 @@
 """Standalone validation script for TesseraPAN.
 
-This script proves the three core invariants of TesseraPAN:
+This script proves the four core invariants of TesseraPAN:
 
     (1) All 240 YOLO-World v2-l 1280ft neck keys load into TesseraPAN with
         zero unexpected keys and zero diff in shared weights.
@@ -8,20 +8,24 @@ This script proves the three core invariants of TesseraPAN:
     (2) TesseraPAN.forward at epoch 0 (scale=0 + zero-init weights) is
         bit-identical to YOLOWorldPAFPN.forward with the same weights.
 
-    (3) Two real SGD steps activate every zero-boundary residual path:
+    (3) The locked 963-tensor Tessera-PAN release checkpoint fills every
+        TesseraPAN neck parameter without missing or unexpected keys.
+
+    (4) Two real SGD steps activate every zero-boundary residual path:
         boundary parameters receive gradients at step 1, upstream branch
         parameters receive gradients at step 2, and the output changes.
 
 Usage:
     PYTHONPATH=/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD \
     /home/user/.conda/envs/yoloworld/bin/python3.9 \
-    /mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/tools/validate_tessera_pan.py
+    /mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/tests/validate_tessera_pan.py
 
-Exit code 0 means all three invariants hold.
+Exit code 0 means all four invariants hold.
 """
 from __future__ import annotations
 
 import sys
+import hashlib
 from pathlib import Path
 
 import torch
@@ -33,6 +37,11 @@ REPO_ROOT = Path('/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD')
 CKPT_PATH = Path(
     '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/'
     'yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth')
+LOCKED_TESSERA_PATH = Path(
+    '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/work_dirs/'
+    'tessera_pan_lvis_small_finetune_v2/iter_500.pth')
+LOCKED_TESSERA_SHA256 = (
+    '8aa5771cfc0305e26c7dc73202d599be048eb4a2335d6be9bb365d114615f6d5')
 
 NECK_KWARGS = dict(
     in_channels=[256, 512, 512],
@@ -124,6 +133,45 @@ def check_forward_equivalence(neck_yw: YOLOWorldPAFPN,
     return all_close
 
 
+def check_locked_checkpoint_load(neck_template: TesseraPAN) -> bool:
+    """Verify that the approved release file fills every Tessera tensor."""
+    print('\n=== Check 3: locked Tessera-PAN checkpoint loading ===')
+    if not LOCKED_TESSERA_PATH.is_file():
+        print(f'FAIL: locked checkpoint does not exist: {LOCKED_TESSERA_PATH}')
+        return False
+    digest = hashlib.sha256()
+    with LOCKED_TESSERA_PATH.open('rb') as input_file:
+        for chunk in iter(lambda: input_file.read(1024 * 1024), b''):
+            digest.update(chunk)
+    if digest.hexdigest() != LOCKED_TESSERA_SHA256:
+        print('FAIL: locked checkpoint SHA-256 mismatch')
+        return False
+
+    checkpoint = torch.load(
+        LOCKED_TESSERA_PATH, map_location='cpu', weights_only=False)
+    state_dict = checkpoint.get('state_dict', checkpoint)
+    # A full detector checkpoint prefixes neck parameters with ``neck.``;
+    # TesseraPAN itself owns the unprefixed names.
+    neck_state = {
+        key[len('neck.'):]: value for key, value in state_dict.items()
+        if key.startswith('neck.')
+    }
+    result = neck_template.load_state_dict(neck_state, strict=False)
+    expected = len(neck_template.state_dict())
+    if len(state_dict) != 963:
+        print(f'FAIL: expected 963 release tensors, got {len(state_dict)}')
+        return False
+    print(f'Locked checkpoint tensors: {len(state_dict)} total model, '
+          f'{len(neck_state)} neck, {expected} expected by TesseraPAN')
+    print(f'TesseraPAN release load: missing={len(result.missing_keys)}, '
+          f'unexpected={len(result.unexpected_keys)}')
+    if result.missing_keys or result.unexpected_keys:
+        print(f'  missing: {result.missing_keys[:10]}')
+        print(f'  unexpected: {result.unexpected_keys[:10]}')
+        return False
+    return True
+
+
 def _grad_nonzero(parameter: torch.nn.Parameter) -> bool:
     return (parameter.grad is not None
             and bool(torch.isfinite(parameter.grad).all())
@@ -136,8 +184,8 @@ def _random_projection_loss(outputs) -> torch.Tensor:
 
 
 def check_new_modules_activate(neck_t: TesseraPAN) -> bool:
-    """(3) Verify two optimiser steps open every residual gradient path."""
-    print('\n=== Check 3: trainable activation under real SGD steps ===')
+    """(4) Verify two optimiser steps open every residual gradient path."""
+    print('\n=== Check 4: trainable activation under real SGD steps ===')
     torch.manual_seed(2)
     img_feats = [
         torch.randn(1, 256, 32, 32),
@@ -205,14 +253,16 @@ def main() -> int:
 
     ok1 = check_ckpt_load(neck_yw, neck_t, sd)
     ok2 = check_forward_equivalence(neck_yw, neck_t)
-    ok3 = check_new_modules_activate(neck_t)
+    ok3 = check_locked_checkpoint_load(neck_t)
+    ok4 = check_new_modules_activate(neck_t)
 
     print('\n=== SUMMARY ===')
     print(f'  (1) ckpt load + weight match     : {"PASS" if ok1 else "FAIL"}')
     print(f'  (2) forward bit-identical         : {"PASS" if ok2 else "FAIL"}')
-    print(f'  (3) trainable branch activation   : {"PASS" if ok3 else "FAIL"}')
-    if ok1 and ok2 and ok3:
-        print('\nAll three invariants hold. TesseraPAN is ready for detector smoke training.')
+    print(f'  (3) locked Tessera ckpt load       : {"PASS" if ok3 else "FAIL"}')
+    print(f'  (4) trainable branch activation    : {"PASS" if ok4 else "FAIL"}')
+    if ok1 and ok2 and ok3 and ok4:
+        print('\nAll four invariants hold. TesseraPAN is ready for detector smoke training.')
         return 0
     print('\nFAIL: at least one invariant violated.')
     return 1

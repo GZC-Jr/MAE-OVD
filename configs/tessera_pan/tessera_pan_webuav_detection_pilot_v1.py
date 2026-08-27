@@ -10,6 +10,14 @@ import json
 
 _base_ = './tessera_pan_obj365_smoke.py'
 
+repo_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
+locked_checkpoint = (
+    f'{repo_root}/work_dirs/tessera_pan_lvis_small_finetune_v2/'
+    'iter_500.pth')
+locked_checkpoint_sha256 = (
+    '8aa5771cfc0305e26c7dc73202d599be048eb4a2335d6be9bb365d114615f6d5')
+load_from = locked_checkpoint
+checkpoint = locked_checkpoint
 data_root = '/mnt/sdd/DuskDataSet/UAVText-PTT/webuav_detection_pilot_v1'
 train_ann = f'{data_root}/coco/instances_train.json'
 class_text_path = f'{data_root}/vocab/webuav_class_texts.json'
@@ -32,6 +40,9 @@ base_lr = 1.25e-4
 model = dict(
     num_train_classes=num_train_classes,
     num_test_classes=num_dataset_classes,
+    neck=dict(
+        vlg_residual_mode='attention_gated',
+        vlg_residual_gain=0.1),
     bbox_head=dict(head_module=dict(num_classes=num_train_classes)),
     train_cfg=dict(assigner=dict(num_classes=num_train_classes)),
 )
@@ -109,7 +120,10 @@ experiment_protocol = dict(
     target_prompt='class names and aliases only',
     native_tracking_text_used_as_model_input=False,
     validation_policy='disabled until a sequence-disjoint split is materialized',
+    initialization=locked_checkpoint,
+    initialization_sha256=locked_checkpoint_sha256,
+    architecture='TesseraPAN attention_gated residual_gain=0.1',
     trainable='shared classifier plus TesseraPAN-owned paths',
     seed=3407,
 )
-work_dir = './work_dirs/tessera_pan_webuav_detection_pilot_v1'
+work_dir = './work_dirs/uav_ovd/webuav_pilot_tessera_pan'

@@ -10,6 +10,7 @@ from .models.necks import (
     TesseraPAN,
     ToASAG,
 )
+from .models.detectors import PromptEnsembleYOLOWorldDetector
 
 __version__ = "0.2.0"
 
@@ -23,4 +24,5 @@ __all__ = [
     'CMB',
     'VLGCSP',
     'TIA',
+    'PromptEnsembleYOLOWorldDetector',
 ]

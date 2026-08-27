@@ -10,15 +10,21 @@ from pathlib import Path
 import numpy as np
 
 
-def _load_primary_prompts(path: Path) -> tuple[str, ...]:
+def _load_prompt_groups(path: Path) -> tuple[tuple[str, ...], ...]:
     with path.open(encoding='utf-8') as input_file:
         prompts = json.load(input_file)
-    names = []
+    groups = []
     for index, prompt in enumerate(prompts):
-        if not isinstance(prompt, list) or not prompt or not prompt[0]:
+        if (not isinstance(prompt, list) or not prompt or any(
+                not isinstance(alias, str) or not alias.strip()
+                for alias in prompt)):
             raise ValueError(f'invalid prompt at index {index}: {prompt!r}')
-        names.append(prompt[0])
-    return tuple(names)
+        groups.append(tuple(prompt))
+    return tuple(groups)
+
+
+def _load_primary_prompts(path: Path) -> tuple[str, ...]:
+    return tuple(group[0] for group in _load_prompt_groups(path))
 
 
 def _sample_metainfo(sample) -> dict:
@@ -117,7 +123,8 @@ def diagnose(prediction_path: Path,
              prompt_path: Path,
              score_threshold: float = 0.3,
              iou_threshold: float = 0.5) -> dict:
-    prompts = _load_primary_prompts(prompt_path)
+    prompt_groups = _load_prompt_groups(prompt_path)
+    prompts = tuple(group[0] for group in prompt_groups)
     # Prediction files are local MMEngine DumpResults artifacts produced by
     # this repository. Pickle must not be used with untrusted input.
     with prediction_path.open('rb') as input_file:
@@ -131,16 +138,25 @@ def diagnose(prediction_path: Path,
     total_correct_class_matches = 0
     for sample_index, sample in enumerate(samples):
         metainfo = _sample_metainfo(sample)
-        texts = tuple(metainfo.get('texts', ()))
-        if texts != prompts:
+        raw_texts = metainfo.get('texts', ())
+        # Standard LoadText stores one string per class; the optional
+        # class-preserving ensemble stores one alias list per class.
+        if (isinstance(raw_texts, list) and raw_texts
+                and isinstance(raw_texts[0], list)):
+            texts = tuple(tuple(group) for group in raw_texts)
+            expected_texts = prompt_groups
+        else:
+            texts = tuple(raw_texts)
+            expected_texts = prompts
+        if texts != expected_texts:
             mismatch = next(
                 (index for index, (left, right) in enumerate(
-                    zip(texts, prompts)) if left != right),
-                min(len(texts), len(prompts)))
+                    zip(texts, expected_texts)) if left != right),
+                min(len(texts), len(expected_texts)))
             raise ValueError(
                 'sample text order differs from the configured prompts: '
                 f'sample={sample_index}, first_mismatch={mismatch}, '
-                f'text_count={len(texts)}, prompt_count={len(prompts)}')
+                f'text_count={len(texts)}, prompt_count={len(expected_texts)}')
 
         instances = _instances(sample, 'pred_instances')
         labels = [int(label) for label in _field(instances, 'labels').tolist()]
@@ -183,6 +199,7 @@ def diagnose(prediction_path: Path,
         'prediction_path': str(prediction_path.resolve()),
         'prompt_path': str(prompt_path.resolve()),
         'prompt_count': len(prompts),
+        'prompt_groups': [list(group) for group in prompt_groups],
         'score_threshold': score_threshold,
         'iou_threshold': iou_threshold,
         'samples': sample_reports,

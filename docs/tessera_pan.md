@@ -183,19 +183,77 @@ records the exact schedule in its pre-registration manifest before training.
 
 ## Validation
 
-Run `tests/validate_tessera_pan.py` after building the YOLO-World environment.
-It verifies three invariants:
+Run `tests/validate_tessera_pan.py` after building the YOLO-World environment
+(the command in the script header is also kept in sync with this path).
+It verifies four invariants:
 
 ```
-(1) ckpt load + weight match     : PASS  (240/240 shared weights match)
+(1) ckpt load + weight match      : PASS  (240/240 shared weights match)
 (2) forward bit-identical         : PASS
-(3) real SGD branch activation    : PASS  (boundary step + upstream step)
+(3) locked Tessera ckpt load      : PASS  (963-tensor release, neck complete)
+(4) real SGD branch activation    : PASS  (boundary step + upstream step)
 ```
 
 Passing these checks proves checkpoint compatibility and trainability. It does
-not prove an accuracy improvement. The paired Objects365 smoke protocol under
+not prove an accuracy improvement. For UAV fine-tuning, use the locked release
+checkpoint in `docs/tessera_pan_weights.md` with `attention_gated` and
+`vlg_residual_gain=0.1`; the official YOLO-World checkpoint must only be used
+with the separate RepVL baseline config. The paired Objects365 smoke protocol under
 `configs/tessera_pan/` and a full fixed-budget benchmark are required before
 claiming TesseraPAN is an effective replacement.
+
+### UAV full-adaptation entry points
+
+The earlier UAV v1 adapters inherit the Objects365 smoke optimizer, which sets
+`backbone`, `neck`, and `bbox_head` to `lr_mult=0`. They are valid only for
+reproducing the frozen-detector probe. Use these v2 configs for actual UAV
+fine-tuning:
+
+```text
+configs/tessera_pan/tessera_pan_anti_uav_detection_full_adapt_v2.py
+configs/tessera_pan/tessera_pan_webuav_detection_high_entity_full_adapt_v2.py
+```
+
+They load the 963-tensor release checkpoint above into the matching
+`TesseraPAN` neck, keep the CLIP text encoder frozen, and explicitly assign
+non-zero layered learning rates to the image backbone, inherited neck, new
+Tessera paths, and detection head. Their evaluation sidecars use 1280 inputs
+and `score_thr=1e-6`; always compare against the official RepVL baseline with
+the same threshold and preprocessing.
+
+The v2 files also explicitly restore MMEngine's `ParamSchedulerHook`. The
+Objects365 smoke parent disables that hook for its frozen probe, so declaring a
+`LinearLR` block alone is insufficient: without this override the optimizer
+would remain at the warmup start factor for the entire UAV run.
+
+### UAV full-adaptation result (2026-08-27 to 2026-08-28)
+
+Both datasets were initialized from the locked LVIS checkpoint with seed `3407`
+and evaluated on independent Test sidecars. Before either training job, the
+Tessera baseline had to pass the non-triviality gate (`mAP >= 0.050`,
+`AP50 >= 0.080`, and at least 80% of the official RepVL reference). The
+baseline and fine-tuned runs use the same `score_thr=1e-6`, 1280 preprocessing,
+and COCO metric implementation:
+
+| Dataset | Tessera LVIS baseline mAP | RepVL reference mAP | Fine-tuned mAP | Delta vs Tessera baseline |
+|---|---:|---:|---:|---:|
+| Anti-UAV | 0.056 | 0.055 | 0.128 | +0.072 |
+| WebUAV high-entity | 0.063 | 0.064 | 0.123 | +0.060 |
+
+Both baseline gates passed. The reproducible summaries and final checkpoints
+are retained under:
+
+```text
+work_dirs/uav_ovd/anti_uav_tessera_pan_lvis_init_v1/summary.json
+work_dirs/uav_ovd/anti_uav_tessera_pan_lvis_init_v1/finetune/iter_3000.pth
+work_dirs/uav_ovd/webuav_high_entity_tessera_pan_lvis_init_v1/summary.json
+work_dirs/uav_ovd/webuav_high_entity_tessera_pan_lvis_init_v1/finetune/iter_7500.pth
+```
+
+Each `finetune/` directory also retains `tessera_trainability.json` and
+`batch_norm_freeze.json`. These are single-seed fixed-budget results: they
+establish valid LVIS initialization, a non-collapsed baseline, and an actual
+Tessera detector update, but do not replace a multi-seed generalization study.
 
 ## Paired Objects365 smoke and audit results (2026-08-13 to 2026-08-14)
 

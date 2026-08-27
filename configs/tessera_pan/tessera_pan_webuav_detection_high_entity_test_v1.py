@@ -10,6 +10,13 @@ import json
 
 _base_ = './tessera_pan_webuav_detection_high_entity_v1.py'
 
+repo_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
+locked_checkpoint = (
+    f'{repo_root}/work_dirs/tessera_pan_lvis_small_finetune_v2/'
+    'iter_500.pth')
+locked_checkpoint_sha256 = (
+    '8aa5771cfc0305e26c7dc73202d599be048eb4a2335d6be9bb365d114615f6d5')
+checkpoint = locked_checkpoint
 
 data_root = '/mnt/sdd/DuskDataSet/UAVText-PTT/webuav_detection_test_high_entity_v1'
 test_ann = f'{data_root}/coco/instances_test.json'
@@ -23,7 +30,12 @@ num_test_classes = len(test_classes)
 assert num_test_classes == 12
 test_metainfo = dict(classes=test_classes)
 
-model = dict(num_test_classes=num_test_classes)
+model = dict(
+    num_test_classes=num_test_classes,
+    neck=dict(
+        vlg_residual_mode='attention_gated',
+        vlg_residual_gain=0.1),
+    test_cfg=dict(score_thr=1e-6))
 
 test_pipeline = [
     dict(type='LoadImageFromFile'),
@@ -31,7 +43,7 @@ test_pipeline = [
     dict(
         type='LetterResize',
         scale=(1280, 1280),
-        allow_scale_up=False,
+        allow_scale_up=True,
         pad_val=dict(img=114.0)),
     dict(type='LoadAnnotations', with_bbox=True, _scope_='mmdet'),
     dict(type='LoadText'),
@@ -69,6 +81,10 @@ val_evaluator = dict(
     ann_file=test_ann,
     metric='bbox')
 test_evaluator = val_evaluator
+# This is an evaluation-only config.  Keep MMEngine's validation triple
+# consistently disabled instead of inheriting the test dataloader as `val`.
+val_dataloader = None
+val_evaluator = None
 val_cfg = None
 test_cfg = dict(_delete_=True, type='TestLoop')
 
@@ -81,5 +97,8 @@ evaluation_protocol = dict(
     test_prompt='Test class names and aliases only',
     test_contains_unseen_class='motorcycle',
     native_tracking_text_used_as_model_input=False,
+    initialization=locked_checkpoint,
+    initialization_sha256=locked_checkpoint_sha256,
+    architecture='TesseraPAN attention_gated residual_gain=0.1',
 )
-work_dir = './work_dirs/tessera_pan_webuav_detection_high_entity_test_v1'
+work_dir = './work_dirs/uav_ovd/webuav_high_entity_tessera_pan_test'

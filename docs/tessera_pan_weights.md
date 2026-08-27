@@ -1,32 +1,109 @@
 # Tessera-PAN Weight Usage
 
-This repository retains one approved Tessera-PAN checkpoint:
+This repository retains the LVIS-tuned Tessera-PAN checkpoint selected for
+UAV fine-tuning:
 
 ```text
-work_dirs/tessera_pan_finetune_recovery/release/tessera_pan_obj365_new_params_iter100_residual0p25.pth
+work_dirs/tessera_pan_lvis_small_finetune_v2/iter_500.pth
 ```
 
 Its SHA-256 is:
 
 ```text
-785a421d7292eb8905ad8a769453097b1a13f8d6a7355e43bb25c4465d903f62
+8aa5771cfc0305e26c7dc73202d599be048eb4a2335d6be9bb365d114615f6d5
 ```
 
-It is the locked `TesseraPAN` attention-gated candidate trained for 100
-iterations with the new-parameter recovery protocol and a fixed residual
-calibration factor of `0.25`. It records `AP=0.380` on the fixed `development2`
-split and passes the 365-class semantic gate at `39/45` matched classes
-(`86.7%`). The retained evidence files record the checkpoint audit, residual
-calibration report, development metrics, and semantic health report.
-The source training audits additionally record finite gradients and active
-updates for ToA-SAG, CMB, VLG-CSP, and TIA, with all inherited BatchNorm
-statistics unchanged.
-These release claims cover the Objects365 development2 and four-image semantic
-checks. A subsequent single-checkpoint cross-domain check on the locked weight
-also recorded parity with the RepVL control on Objects365 audit3 and LVIS
-minival. That check is evidence for this checkpoint only; the fixed-budget
-multi-seed LVIS/Objects365 replacement protocol remains pending and must not be
-inferred from a single candidate.
+It is a complete 963-tensor detector checkpoint with all 355 TesseraPAN neck
+tensors present. Its retained evaluation record is:
+
+```text
+work_dirs/tessera_pan_lvis_small_eval_after/20260824_185120/20260824_185120.json
+LVIS bbox AP/AP50/AP75 = 0.449/0.592/0.489
+```
+
+The older calibrated Objects365 release remains available for historical
+reproduction and visualization, but it is not an initialization accepted by
+the UAV launcher.
+
+## UAV Fine-Tuning Contract
+
+The UAV adapters on the `uav-ovd-tessera-configs` branch must initialize from
+this release file, not from the official YOLO-World file:
+
+```text
+load_from = work_dirs/tessera_pan_lvis_small_finetune_v2/iter_500.pth
+vlg_residual_mode = attention_gated
+vlg_residual_gain = 0.1
+```
+
+The official file is reserved for the separate `YOLOWorldPAFPN` RepVL baseline.
+The two paths must be evaluated with their matching neck type; loading the
+official 848-tensor file into TesseraPAN leaves its 115 new tensors
+uninitialised, while loading the locked 963-tensor release file is required
+before any UAV training or comparison.
+
+The v1 UAV configs provide the matching initialization/baseline evaluation and
+adapter-only probe. Do not use them to claim full detector fine-tuning: they inherit the Objects365
+smoke optimizer, where `backbone`, `neck`, and `bbox_head` have
+`lr_mult=0`.  The production UAV entry points are:
+
+```text
+configs/tessera_pan/tessera_pan_anti_uav_detection_full_adapt_v2.py
+configs/tessera_pan/tessera_pan_webuav_detection_high_entity_full_adapt_v2.py
+```
+
+Both v2 configs use this exact LVIS checkpoint and the
+`TesseraPAN(attention_gated, vlg_residual_gain=0.1)` neck, but explicitly
+replace the inherited optimizer.  The image backbone, inherited neck,
+Tessera-owned paths, and detection head receive non-zero layered learning
+rates; the local CLIP text encoder remains frozen.  Training uses 1280 inputs,
+bounded `RandomAffine`, HSV augmentation, and horizontal flip.  Evaluation
+uses `score_thr=1e-6` so low-confidence UAV boxes are not discarded before
+COCO computes AP.
+
+Because the smoke parent sets `default_hooks.param_scheduler=None`, both v2
+configs explicitly restore `ParamSchedulerHook`; otherwise the declared
+`LinearLR` warmup would be created but never advanced.
+
+The PTT launcher selects these v2 files by default and writes to a fresh
+`work_dirs/uav_ovd/*_tessera_pan_lvis_init_v1` tree. Before training, it
+requires the exact SHA-256, 963/355 tensor layout, the retained LVIS
+`AP=0.449` evidence, and a non-trivial UAV Tessera baseline. `--skip-baseline`
+can only reuse an already completed baseline pair; it cannot bypass the gate.
+A successful run must also
+retain `tessera_trainability.json` and `batch_norm_freeze.json`; the former
+proves all four Tessera paths received finite gradients and changed, while the
+latter proves small-batch training did not mutate BatchNorm running statistics.
+
+## UAV Fine-Tuning Evidence (2026-08-27 to 2026-08-28)
+
+The completed launcher runs passed the pre-training baseline gate (`mAP >=
+0.050`, `AP50 >= 0.080`, and at least 80% of the official RepVL reference)
+before any optimizer step. Metrics below are COCO bbox metrics from the same
+1280/test-sidecar protocol; deltas are measured against the Tessera baseline,
+not against a different neck implementation:
+
+| Dataset | Tessera baseline mAP | RepVL reference mAP | Fine-tuned mAP | Delta |
+|---|---:|---:|---:|---:|
+| Anti-UAV | 0.056 | 0.055 | 0.128 | +0.072 |
+| WebUAV high-entity | 0.063 | 0.064 | 0.123 | +0.060 |
+
+The exact summaries and checkpoints are:
+
+```text
+work_dirs/uav_ovd/anti_uav_tessera_pan_lvis_init_v1/summary.json
+work_dirs/uav_ovd/anti_uav_tessera_pan_lvis_init_v1/finetune/iter_3000.pth
+work_dirs/uav_ovd/webuav_high_entity_tessera_pan_lvis_init_v1/summary.json
+work_dirs/uav_ovd/webuav_high_entity_tessera_pan_lvis_init_v1/finetune/iter_7500.pth
+```
+
+Both `summary.json` files record `baseline_gate.passed=true`, the LVIS
+initialization hash above, and `accuracy_improved=true`. Their accompanying
+`tessera_trainability.json` files show finite gradients and parameter changes
+in all four Tessera modules; `batch_norm_freeze.json` records unchanged
+running statistics. The older `*_tessera_pan_full_adapt_v2` directories and
+their historical Obj365-derived numbers are retained only for provenance and
+must not be substituted for this LVIS-initialized result.
 
 ## Cross-domain evaluation evidence (2026-08-24)
 

@@ -1,0 +1,26 @@
+[
+  [
+    "fixed-wing drone",
+    "airplane",
+    "fixed-wing aircraft"
+  ],
+  [
+    "FPV drone",
+    "racing drone",
+    "first-person-view drone"
+  ],
+  [
+    "multi-rotor drone",
+    "drone",
+    "quadcopter"
+  ],
+  [
+    "VTOL drone",
+    "VTOL aircraft",
+    "vertical takeoff and landing aircraft"
+  ],
+  [
+    "helicopter",
+    "unmanned helicopter"
+  ]
+]
