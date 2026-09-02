@@ -2,6 +2,13 @@
 
 MAE-OVD is an open-vocabulary detection framework powered by Masked Autoencoding (MAE) for anti-UAV applications. It reuses [YOLO-World](https://github.com/AILab-CVC/YOLO-World)'s detector, CLIP, optimizer, EMA, ATSS assigner, and losses, and replaces YOLO-World's `YOLOWorldPAFPN` neck with a custom **BiTL-PAN** (Bidirectional Text-Linked Path Aggregation Network).
 
+The repository also retains the early PTT text-guided tracking package. Its
+active differentiator is the **Language-Aware Template Update Unit (LATU)** on
+the `latu-final-optimization` branch. LATU is intentionally documented as a
+bounded, testable template-update policy rather than as a tracking-performance
+claim; see [ptt/README.md](ptt/README.md) and [docs/latu.md](docs/latu.md) for
+its contract and validation scope.
+
 The single architectural diff vs. YOLO-World v2-l 1280ft is one line in any config:
 
 ```python

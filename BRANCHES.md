@@ -6,6 +6,7 @@
 |------------|----------------|--------------------------|
 | `master`   | 主分支 / 发布  | 稳定可发布版本，受保护   |
 | `develop`  | 开发集成分支   | 日常开发与集成，从 master 分出 |
+| `latu-final-optimization` | LATU 设计与最终验证 | 从 `master` 拉出，隔离语言感知模板更新的实现、行为验证和可视化证据 |
 
 ## 约定
 
@@ -16,8 +17,14 @@
 
 ## 当前分支记录
 
-- `master`：初始提交 `80146b3` — Initial commit: PTT BiTL-PAN + IMD for text-guided tracking
-- `develop`：与 master 同步创建，用于后续开发集成
+- `master`：当前稳定基线 `c0a92e1` — Update MAE-OVD training and evaluation workflow
+  （历史初始提交为 `80146b3`）
+- `develop`：开发集成分支，当前记录为 `b8c4d39`
+- `latu-final-optimization`：从 `master` 的 `c0a92e1` 创建，仅承载 PTT 的
+  Language-Aware Template Update Unit（LATU）优化；不包含
+  `tessera-pan-finetune` 的实验性 OVD 提交。
+  当前 LATU 文件保持未提交，目的是在实现、行为测试、可视化审计和设计
+  说明形成一个完整变更集后再决定是否集成；未提交不等于已证明跟踪效果。
 
 ## 常用命令
 

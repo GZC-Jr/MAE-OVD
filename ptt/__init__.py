@@ -1,2 +1,6 @@
-# PTT: BiTL-PAN + IMD for text-guided tracking
+"""PTT: text-guided tracking components."""
+
+from .models import LATU, LanguageAwareTemplateUpdate
+
+__all__ = ['LATU', 'LanguageAwareTemplateUpdate']
 __version__ = "0.1.0"

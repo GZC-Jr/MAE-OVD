@@ -28,8 +28,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "onnx", "onnxruntime", "onnxsim"]
+dev = ["pytest", "pillow", "onnx", "onnxruntime", "onnxsim"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["maeovd*"]
+include = ["maeovd*", "ptt*"]
