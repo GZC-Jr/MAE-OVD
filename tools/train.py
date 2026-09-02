@@ -28,6 +28,7 @@ def _register_all():
     """Register all mmyolo + mmdet modules and set DefaultScope to 'mmyolo'."""
     from mmyolo.utils.setup_env import register_all_modules
     register_all_modules(init_default_scope=True)
+    import maeovd.datasets.samplers.uav_class_balanced_sampler  # noqa: F401
     import maeovd.models.necks.bitl_pan    # noqa: F401
     import maeovd.models.necks.tessera_pan  # noqa: F401
 
