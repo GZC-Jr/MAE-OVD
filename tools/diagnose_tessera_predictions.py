@@ -10,6 +10,20 @@ from pathlib import Path
 import numpy as np
 
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 def _load_prompt_groups(path: Path) -> tuple[tuple[str, ...], ...]:
     with path.open(encoding='utf-8') as input_file:
         prompts = json.load(input_file)
@@ -227,7 +241,7 @@ def parse_args() -> argparse.Namespace:
         '--prompts',
         type=Path,
         default=Path(
-            '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/'
+            str(WORKSPACE_CODE / 'YOLO-World'/data/texts/'
             'obj365v1_class_texts.json'))
     parser.add_argument('--score-threshold', type=float, default=0.3)
     parser.add_argument('--iou-threshold', type=float, default=0.5)

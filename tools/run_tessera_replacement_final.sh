@@ -28,7 +28,7 @@ AUDIT3_CONSUMED_MARKER="$REPO_ROOT/data/tessera_pan_replacement_v1val/audit3_con
 OBJ365_REPVL_CONFIG="$REPO_ROOT/configs/tessera_pan/repvl_pan_obj365_replacement_frozen_10k.py"
 OBJ365_TESSERA_CONFIG="$REPO_ROOT/configs/tessera_pan/tessera_pan_obj365_replacement_frozen_10k.py"
 
-LVIS_ROOT="/mnt/sdd/DuskDataSet/Train_dataset/LVIS"
+LVIS_ROOT="workspace/data/Train_dataset/LVIS"
 LVIS_TRAIN_ANN="$LVIS_ROOT/annotations/lvis_v1_train.json"
 LVIS_MINIVAL_ANN="$LVIS_ROOT/lvis_v1_minival_inserted_image_name.json"
 LVIS_CLASS_TEXT="$YOLOW_ROOT/data/texts/lvis_v1_class_texts.json"

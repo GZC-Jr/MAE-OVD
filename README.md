@@ -125,8 +125,8 @@ conda create -n ptt --clone yoloworld
 | MAE ViT-Base pretrained | `/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/weights/mae_pretrain_vit_base.pth` (328 MB) |
 | YOLO-World class texts (365 classes) | `/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json` |
 | YOLO-World class texts (1203 LVIS classes) | `/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json` |
-| Objects365 v1 train set | `/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train/` |
-| LVIS v1 train set | `/mnt/sdd/DuskDataSet/Train_dataset/LVIS/` (annotations + `train2017/`) |
+| Objects365 v1 train set | `workspace/data/Train_dataset/Objects365/train/` |
+| LVIS v1 train set | `workspace/data/Train_dataset/LVIS/` (annotations + `train2017/`) |
 | YOLO-World base config (inherited via `_base_`) | `/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py` |
 
 ---

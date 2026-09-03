@@ -13,7 +13,21 @@
 # Pipeline, TesseraPAN neck, optimizer hyperparams, EMA, and warmup all
 # inherit from v2_l_tessera_pan_lvis_2gpu.py unchanged.
 
-_base_ = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/configs/pretrain/v2_l_tessera_pan_lvis_2gpu.py'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+_base_ = '../pretrain/v2_l_tessera_pan_lvis_2gpu.py'
 
 # ── Single-GPU launch: batch 2, LR-scaled ───────────────────────────────
 train_batch_size_per_gpu = 2
@@ -21,7 +35,7 @@ num_gpus = 1
 base_lr = 2.5e-4                    # linear-scaled from batch=8 -> batch=2
 
 # Re-declare train_dataloader to override batch_size (parent resolved to 4).
-_lvis_data_root = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS'
+_lvis_data_root = 'workspace/data/Train_dataset/LVIS'
 
 train_dataloader = dict(
     batch_size=train_batch_size_per_gpu,
@@ -38,7 +52,7 @@ train_dataloader = dict(
                 data_prefix=dict(img=''),
                 filter_cfg=dict(filter_empty_gt=True, min_size=32),
             ),
-            class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
+            class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json',
             pipeline=_base_.train_pipeline,
         )],
         ignore_keys=['classes', 'palette'],

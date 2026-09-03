@@ -5,9 +5,23 @@ configuration.  It replaces the frozen smoke optimizer explicitly; the
 earlier v1 file remains available for reproducing the adapter-only probe.
 """
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 _base_ = './tessera_pan_webuav_detection_high_entity_v1.py'
 
-repo_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
+repo_root = str(WORKSPACE_CODE / 'MAE-OVD''
 locked_checkpoint = (
     f'{repo_root}/work_dirs/tessera_pan_lvis_small_finetune_v2/'
     'iter_500.pth')

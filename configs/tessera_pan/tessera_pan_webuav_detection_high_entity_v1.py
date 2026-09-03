@@ -7,16 +7,30 @@ incorrect.  The image directory is a symlink to the immutable parent dataset.
 """
 
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 _base_ = './tessera_pan_webuav_detection_train_v1.py'
 
-repo_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
+repo_root = str(WORKSPACE_CODE / 'MAE-OVD''
 locked_checkpoint = (
     f'{repo_root}/work_dirs/tessera_pan_lvis_small_finetune_v2/'
     'iter_500.pth')
 locked_checkpoint_sha256 = (
     '8aa5771cfc0305e26c7dc73202d599be048eb4a2335d6be9bb365d114615f6d5')
 
-data_root = '/mnt/sdc/DuskDataSet/UAVText-PTT/webuav_train_detection_high_entity_v1'
+data_root = str(GZC_ROOT / 'workspace/data/UAVText-PTT/canonical/webuav_train_detection_high_entity_v1')
 train_ann = f'{data_root}/coco/instances_train.json'
 class_text_path = f'{data_root}/vocab/webuav_class_texts.json'
 

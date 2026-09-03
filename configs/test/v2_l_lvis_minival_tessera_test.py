@@ -11,7 +11,21 @@
 # when the ckpt is loaded but not yet trained). After TesseraPAN fine-tuning,
 # the new modules' branches activate and the AP should improve.
 
-_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+_base_ = str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 # Register TesseraPAN (and its sub-modules).
 custom_imports = dict(
@@ -21,7 +35,7 @@ custom_imports = dict(
 )
 
 # Local CLIP model (avoid HuggingFace online).
-text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 
 # Model: TesseraPAN neck with v2-L channels.
 # ``num_test_classes=1203`` matches the LVIS evaluation protocol.
@@ -50,7 +64,7 @@ model = dict(
 )
 
 # LVIS data path (using local copy).
-_lvis_data_root = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/'
+_lvis_data_root = 'workspace/data/Train_dataset/LVIS/'
 _lvis_ann = 'lvis_v1_minival_inserted_image_name.json'
 
 # Update test dataset to use correct LVIS data root.
@@ -65,7 +79,7 @@ coco_val_dataset = dict(
         test_mode=True,
         batch_shapes_cfg=None,
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
+    class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json',
     pipeline=_base_.test_pipeline,
 )
 

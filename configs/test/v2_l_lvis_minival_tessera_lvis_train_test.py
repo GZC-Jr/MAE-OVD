@@ -17,7 +17,21 @@
 #       configs/test/v2_l_lvis_minival_tessera_lvis_train_test.py \
 #       work_dirs/mae_ovd_v2l_tessera_lvis_50k_50ep_2gpu/epoch_50.pth
 
-_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+_base_ = str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.tessera_pan',
@@ -26,7 +40,7 @@ custom_imports = dict(
 )
 
 # Local CLIP model (avoid HuggingFace online).
-text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 
 # ── Model: TesseraPAN neck with v2-L channels ─────────────────────────────
 # num_test_classes=1203 (full LVIS vocab); num_train_classes=80 (head dim).
@@ -56,7 +70,7 @@ model = dict(
 
 # ── LVIS data path ────────────────────────────────────────────────────────
 # Same root/ann used at training time so category ids stay consistent.
-_lvis_data_root = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/'
+_lvis_data_root = 'workspace/data/Train_dataset/LVIS/'
 _lvis_ann = 'lvis_v1_minival_inserted_image_name.json'
 
 coco_val_dataset = dict(
@@ -70,7 +84,7 @@ coco_val_dataset = dict(
         test_mode=True,
         batch_shapes_cfg=None,
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
+    class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json',
     pipeline=_base_.test_pipeline,
 )
 

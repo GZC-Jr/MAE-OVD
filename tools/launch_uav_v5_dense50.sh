@@ -4,10 +4,18 @@
 # baseline, checkpoint snapshots, and evaluation directories.
 set -Eeuo pipefail
 
-MAE_ROOT="/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD"
-PTT_ROOT="/mnt/sdc/V4R/GZC/workspace/code/PTT-uav-dataset-finetune"
+# 获取 GZC_ROOT：优先环境变量，否则从脚本位置推断
+if [[ -z "${GZC_ROOT:-}" ]]; then
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    GZC_ROOT="$(cd "${SCRIPT_DIR}/../../../../" && pwd)"
+    export GZC_ROOT
+fi
+
+WORKSPACE_CODE="${GZC_ROOT}/workspace/code"
+MAE_ROOT="${WORKSPACE_CODE}/MAE-OVD"
+PTT_ROOT="${WORKSPACE_CODE}/PTT-uav-dataset-finetune"
 PYTHON_BIN="${PYTHON_BIN:-/home/user/.conda/envs/ptt/bin/python}"
-PYTHONPATH_VALUE="${MAE_ROOT}:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/third_party/mmyolo:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/third_party/mmdet"
+PYTHONPATH_VALUE="${MAE_ROOT}:${WORKSPACE_CODE}/YOLO-World:${WORKSPACE_CODE}/YOLO-World/third_party/mmyolo:${WORKSPACE_CODE}/YOLO-World/third_party/mmdet"
 export MAE_ROOT PTT_ROOT PYTHON_BIN PYTHONPATH_VALUE
 
 CHECKPOINT="${MAE_ROOT}/work_dirs/tessera_pan_lvis_small_finetune_v2/iter_500.pth"
@@ -39,9 +47,9 @@ GPU_LOCK_ROOT="${MAE_ROOT}/work_dirs/uav_ovd/.v5_gpu_locks"
 WEB_BUILD_PID="${WEB_BUILD_PID:-3601898}"
 ANTI_BUILD_PID="${ANTI_BUILD_PID:-3602257}"
 
-WEB_FULL_ROOT="/mnt/sdc/DuskDataSet/UAVText-PTT/webuav_train_detection_dense50_full_v1"
-WEB_ROOT="/mnt/sdc/DuskDataSet/UAVText-PTT/webuav_train_detection_high_entity_dense50_v1"
-ANTI_ROOT="/mnt/sdc/DuskDataSet/UAVText-PTT/anti_uav_detection_dense50_v1"
+WEB_FULL_ROOT="${GZC_ROOT}/workspace/data/UAVText-PTT/canonical/webuav_train_detection_dense50_full_v1"
+WEB_ROOT="${GZC_ROOT}/workspace/data/UAVText-PTT/canonical/webuav_train_detection_high_entity_dense50_v1"
+ANTI_ROOT="${GZC_ROOT}/workspace/data/UAVText-PTT/canonical/anti_uav_detection_dense50_v1"
 
 WEB_RUN_ROOT="${MAE_ROOT}/work_dirs/uav_ovd/webuav_large_scale_tessera_pan_lvis_v5_dense50"
 ANTI_RUN_ROOT="${MAE_ROOT}/work_dirs/uav_ovd/anti_uav_large_scale_tessera_pan_lvis_v5_dense50"

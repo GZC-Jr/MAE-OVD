@@ -1,4 +1,18 @@
 """Quick test config using smoke_subset."""
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 _base_ = '../../configs/pretrain/mae_pretrain_v2_l_obj365.py'
 
 # Test on smoke_subset (100 images, 365 classes from Objects365)
@@ -9,7 +23,7 @@ test_dataloader = dict(
     num_workers=2,
     dataset=dict(
         type='MultiModalDataset',
-        class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
+        class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json',
         dataset=dict(
             type='YOLOv5Objects365V1Dataset',
             data_root='data/smoke_subset/',

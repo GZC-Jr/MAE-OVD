@@ -1,5 +1,19 @@
 """Test YOLO-World baseline on LVIS minival."""
-_base_ = ('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+_base_ = (str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/'
           'yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py',)
 
 # Override text model to use local CLIP (modify backbone config directly)
@@ -21,7 +35,7 @@ model = dict(
         ),
         text_model=dict(
             type='HuggingCLIPLanguageBackbone',
-            model_name='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32',
+            model_name=str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32',
             frozen_modules=['all'],
         ),
     ),
@@ -38,7 +52,7 @@ model = dict(
     train_cfg=dict(assigner=dict(num_classes=80)))
 
 # Use original YOLO-World weights
-load_from = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+load_from = str(WORKSPACE_CODE / 'YOLO-World'/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 
 # Override data paths
 coco_val_dataset = dict(
@@ -46,12 +60,12 @@ coco_val_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5LVISV1Dataset',
-        data_root='/mnt/sdd/DuskDataSet/Train_dataset/LVIS/',
+        data_root='workspace/data/Train_dataset/LVIS/',
         ann_file='lvis_v1_minival_inserted_image_name.json',
         data_prefix=dict(img=''),
         test_mode=True,
         batch_shapes_cfg=None),
-    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
+    class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json',
     pipeline=_base_.test_pipeline)
 
 val_dataloader = dict(dataset=coco_val_dataset, batch_size=1, num_workers=0)
@@ -60,7 +74,7 @@ test_dataloader = val_dataloader
 val_evaluator = dict(
     _delete_=True,
     type='mmdet.LVISMetric',
-    ann_file='/mnt/sdd/DuskDataSet/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json',
+    ann_file='workspace/data/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json',
     metric='bbox')
 test_evaluator = val_evaluator
 val_cfg = dict(_delete_=True)

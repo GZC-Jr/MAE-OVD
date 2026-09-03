@@ -23,7 +23,21 @@
 # at 1280px so 2 is safe; we could go to 4 but want apples-to-apples
 # with the original failing run).
 
-_base_ = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/configs/pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+_base_ = '../pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.tessera_pan',
@@ -47,12 +61,12 @@ obj365_2k_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5Objects365V1Dataset',
-        data_root='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_2k_subset',
+        data_root=str(WORKSPACE_CODE / 'MAE-OVD'/data/obj365_2k_subset',
         ann_file='annotations.json',
         data_prefix=dict(img=''),
         filter_cfg=dict(filter_empty_gt=False, min_size=16),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
+    class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json',
     pipeline=_base_.train_pipeline,
 )
 

@@ -43,12 +43,26 @@ from typing import Dict, List, Optional, Tuple
 
 # Make Trackers comparison module importable so the loader wrappers can use the
 # upstream Trackers implementations.
-for _p in ("/mnt/sdc/V4R/GZC/workspace/code/Trackers", "/mnt/sdc/V4R/GZC/workspace/code/Trackers/comparison/data"):
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+for _p in (str(WORKSPACE_CODE / "Trackers"), str(WORKSPACE_CODE / "Trackers/comparison/data")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
 # Make MAE-OVD itself importable so `data.comparison.*` is found as a package.
-_MAE_OVD_ROOT = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD"
+_MAE_OVD_ROOT = str(WORKSPACE_CODE / "MAE-OVD")
 if _MAE_OVD_ROOT not in sys.path:
     sys.path.insert(0, _MAE_OVD_ROOT)
 
@@ -68,10 +82,10 @@ except ImportError:  # pragma: no cover - visualization is optional
 
 
 # Default paths
-DEFAULT_CONFIG = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/configs/test/v2_l_obj365v1_bitlpan_test.py"
-DEFAULT_CHECKPOINT = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/work_dirs/mae_ovd_v2l_50k_50ep_2gpu/epoch_20.pth"
-DEFAULT_DATASET_ROOT = "/mnt/sdd/DuskDataSet/WebUAV-3M/Dataset"
-DEFAULT_OUTPUT_DIR = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/comparison/init_results"
+DEFAULT_CONFIG = str(WORKSPACE_CODE / "MAE-OVD/configs/test/v2_l_obj365v1_bitlpan_test.py")
+DEFAULT_CHECKPOINT = str(WORKSPACE_CODE / "MAE-OVD/work_dirs/mae_ovd_v2l_50k_50ep_2gpu/epoch_20.pth")
+DEFAULT_DATASET_ROOT = "workspace/data/WebUAV-3M/Dataset"
+DEFAULT_OUTPUT_DIR = str(WORKSPACE_CODE / "MAE-OVD/data/comparison/init_results")
 
 # Default splits per dataset (uppercase / lowercase depends on the loader)
 DEFAULT_SPLITS = {
@@ -147,7 +161,7 @@ def discover_datasets() -> List[str]:
     from data.comparison._base import dataset_path
 
     candidates = []
-    comparison_root = "/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/comparison"
+    comparison_root = str(WORKSPACE_CODE / "MAE-OVD/data/comparison")
     if not os.path.isdir(comparison_root):
         return candidates
     for entry in sorted(os.listdir(comparison_root)):

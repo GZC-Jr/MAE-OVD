@@ -18,7 +18,21 @@
 # Hardware: 2 GPUs, batch_size_per_gpu=4, effective batch = 8.
 # Launch:   bash tools/dist_train.sh configs/pretrain/v2_l_bitl_pan_lvis_50k_50ep_2gpu.py 2
 
-_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 6 层)
+    return Path(__file__).resolve().parents[6]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+_base_ = str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.bitl_pan'],
@@ -39,10 +53,10 @@ num_classes = 1203
 num_training_classes = 80
 
 # Official YOLO-World v2-l 1280ft checkpoint (obj365v1+goldg pretrained).
-load_from = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+load_from = str(WORKSPACE_CODE / 'YOLO-World'/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 
 # Local CLIP to avoid HuggingFace online.
-text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 
 # ── Model: BiTLPAN neck, 80-class head, 1203-class test vocab ─────────────
 model = dict(
@@ -120,7 +134,7 @@ train_pipeline_stage2 = [
 # LVIS root layout: train2017/ + val2017/ + annotations/lvis_v1_train.json.
 # file_name in the JSON already contains the split prefix
 # (e.g. "train2017/000000000009.jpg"), so data_prefix['img'] is empty.
-_lvis_root = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/'
+_lvis_root = 'workspace/data/Train_dataset/LVIS/'
 _lvis_train_ann = 'annotations/lvis_v1_train.json'
 
 lvis_train_dataset = dict(
@@ -132,7 +146,7 @@ lvis_train_dataset = dict(
         data_prefix=dict(img=''),
         filter_cfg=dict(filter_empty_gt=False, min_size=32),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
+    class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json',
     pipeline=train_pipeline,
 )
 

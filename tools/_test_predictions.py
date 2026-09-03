@@ -1,5 +1,19 @@
 """Test script to verify predictions are correct."""
 import json, sys, os
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -13,19 +27,19 @@ from mmengine.registry import init_default_scope
 from mmyolo.registry import MODELS
 from mmengine.dataset import Compose
 
-LOCAL_CLIP = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
-cfg = Config.fromfile('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py')
+LOCAL_CLIP = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
+cfg = Config.fromfile(str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py')
 cfg.model.backbone.text_model.model_name = LOCAL_CLIP
 cfg.model.backbone.text_model.frozen_modules = ['all']
 init_default_scope('mmyolo')
 model = MODELS.build(cfg.model)
 
-ckpt_path = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+ckpt_path = str(WORKSPACE_CODE / 'YOLO-World'/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=False)
 model.load_state_dict(ckpt.get('state_dict', ckpt), strict=False)
 model = model.to('cuda').eval()
 
-with open('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json') as f:
+with open(str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json') as f:
     class_texts = json.load(f)
 texts = [c[0] if isinstance(c, list) else c for c in class_texts]
 
@@ -48,7 +62,7 @@ pipeline = Compose([
     dict(type='mmdet.PackDetInputs', meta_keys=('img_id', 'img_path', 'ori_shape', 'img_shape', 'scale_factor', 'pad_param', 'texts'))
 ])
 
-img_path = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/val2017/000000397133.jpg'
+img_path = 'workspace/data/Train_dataset/LVIS/val2017/000000397133.jpg'
 data = pipeline(dict(img_path=img_path, texts=[texts]))
 inputs = data['inputs'].unsqueeze(0).cuda().float()
 inputs = inputs[:, [2, 1, 0], :, :] - 114.0
@@ -66,7 +80,7 @@ print(f'Score range: {pred_scores.min():.4f} - {pred_scores.max():.4f}')
 print(f'Unique categories: {len(set(pred_labels))}')
 
 # Check GT
-ann_path = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json'
+ann_path = 'workspace/data/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json'
 with open(ann_path) as f:
     ann_data = json.load(f)
 gt_cats = set(ann['category_id'] for ann in ann_data['annotations'] if ann['image_id'] == 397133)

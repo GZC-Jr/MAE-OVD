@@ -6,6 +6,20 @@ import time
 import json
 import numpy as np
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -122,7 +136,7 @@ def main():
     img_files = sorted(img_files)[:30]
     print(f"Test: {len(img_files)} images, {len(text_prompts)} prompts")
 
-    yolow_path = ("/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/"
+    yolow_path = (str(WORKSPACE_CODE / "YOLO-World/weights/") +
                   "yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth")
     r1 = evaluate(yolow_path, "YOLO-World baseline", img_files, text_prompts)
     r2 = evaluate("work_dirs/mae_pretrain_v2l_obj365/iter_39000.pth",

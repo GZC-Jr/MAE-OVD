@@ -11,6 +11,20 @@ import sys, os, time, json
 import torch
 import numpy as np
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -33,10 +47,10 @@ os.environ.setdefault('MASTER_PORT', '29514')
 
 def build_detector(use_mae_backbone=False, label=""):
     print("\nBuilding %s..." % label)
-    LOCAL_CLIP = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+    LOCAL_CLIP = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 
     cfg = Config.fromfile(
-        '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/'
+        str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/'
         'yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py')
     cfg.model.backbone.text_model.model_name = LOCAL_CLIP
     cfg.model.backbone.text_model.frozen_modules = ['all']
@@ -56,7 +70,7 @@ def build_detector(use_mae_backbone=False, label=""):
         mae_bb = mae_model.get_backbone_state_dict()
         print("  MAE backbone keys: %d" % len(mae_bb))
 
-        yolo_path = ('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/'
+        yolo_path = (str(WORKSPACE_CODE / 'YOLO-World'/weights/'
                      'yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth')
         yolo_sd = torch.load(yolo_path, map_location='cpu', weights_only=False)
         yolo_sd = yolo_sd.get('state_dict', yolo_sd)
@@ -74,7 +88,7 @@ def build_detector(use_mae_backbone=False, label=""):
 
         r = model.load_state_dict(combined, strict=False)
     else:
-        yolo_path = ('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/'
+        yolo_path = (str(WORKSPACE_CODE / 'YOLO-World'/weights/'
                      'yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth')
         yolo_sd = torch.load(yolo_path, map_location='cpu', weights_only=False)
         yolo_sd = yolo_sd.get('state_dict', yolo_sd)
@@ -99,7 +113,7 @@ def normalize_input(inputs):
 def evaluate(model, label, num_images=500):
     print("\nEvaluating %s..." % label)
 
-    with open('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json') as f:
+    with open(str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json') as f:
         class_texts = json.load(f)
     texts = [c[0] if isinstance(c, list) else c for c in class_texts]
     print("  Classes: %d" % len(texts))
@@ -122,10 +136,10 @@ def evaluate(model, label, num_images=500):
                         'scale_factor', 'pad_param', 'texts'))
     ])
 
-    ann_path = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json'
+    ann_path = 'workspace/data/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json'
     with open(ann_path) as f:
         ann_data = json.load(f)
-    img_root = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS'
+    img_root = 'workspace/data/Train_dataset/LVIS'
     img_infos = {}
     for img in ann_data['images']:
         img_infos[img['id']] = os.path.join(img_root, img['file_name'])

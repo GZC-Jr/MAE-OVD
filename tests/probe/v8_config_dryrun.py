@@ -5,8 +5,22 @@ import os
 import sys
 import traceback
 
-ROOT = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
-YW   = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+ROOT = str(WORKSPACE_CODE / 'MAE-OVD''
+YW   = str(WORKSPACE_CODE / 'YOLO-World''
 os.environ['PYTHONPATH'] = f'{ROOT}:{YW}:{YW}/third_party/mmyolo:{YW}/third_party/mmdet'
 
 

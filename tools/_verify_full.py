@@ -12,6 +12,20 @@ import copy
 import numpy as np
 import json
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -116,7 +130,7 @@ def main():
     print("="*60)
 
     print("\nBuilding YOLO-World baseline model...")
-    yolow_path = ("/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/"
+    yolow_path = (str(WORKSPACE_CODE / "YOLO-World/weights/") +
                   "yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth")
     model_yolow, r_yolow = build_and_load(yolow_path)
     print(f"  YOLO-World: Missing={len(r_yolow.missing_keys)}, "

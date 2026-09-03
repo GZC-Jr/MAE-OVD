@@ -14,7 +14,7 @@
 #      is per-dataset so obj365 texts ≠ lvis texts, exactly as YOLO-World's
 #      goldg recipe intended.
 #   ✅ LVIS images share COCO train2017 storage; path resolves as
-#        data_root='/mnt/sdd/DuskDataSet/Train_dataset/LVIS' + coco_url strip
+#        data_root='workspace/data/Train_dataset/LVIS' + coco_url strip
 #      -> 'train2017/000000391895.jpg'.
 #   ⚠️  LVIS has no image-level text captions (grounding), only class labels.
 #      This is a known trade-off vs. the missing Flickr+MixedGrounding.
@@ -36,7 +36,21 @@
 
 import copy
 
-_base_ = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/configs/pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+_base_ = '../pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
 
 # Bring key scalars into v8 namespace (needed because optim_wrapper has _delete_=True
 # which severs reference to the base namespace's variable bindings).
@@ -79,19 +93,19 @@ _train_pipeline = [
 _obj365_pipeline = copy.deepcopy(_train_pipeline)
 for t in _obj365_pipeline:
     if t.get('type') == 'RandomLoadText':
-        t['text_path'] = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json'
+        t['text_path'] = str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json'
         break
 
 obj365_50k_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5Objects365V1Dataset',
-        data_root='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_50k_subset',
+        data_root=str(WORKSPACE_CODE / 'MAE-OVD'/data/obj365_50k_subset',
         ann_file='annotations/annotations.json',
         data_prefix=dict(img=''),
         filter_cfg=dict(filter_empty_gt=False, min_size=16),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
+    class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json',
     pipeline=_obj365_pipeline,
 )
 
@@ -102,19 +116,19 @@ obj365_50k_dataset = dict(
 _lvis_pipeline = copy.deepcopy(_train_pipeline)
 for t in _lvis_pipeline:
     if t.get('type') == 'RandomLoadText':
-        t['text_path'] = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json'
+        t['text_path'] = str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json'
         break
 
 lvis_train_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5LVISV1Dataset',
-        data_root='/mnt/sdd/DuskDataSet/Train_dataset/LVIS',
+        data_root='workspace/data/Train_dataset/LVIS',
         ann_file='annotations/lvis_v1_train.json',
         data_prefix=dict(img=''),      # coco_url provides 'train2017/<id>.jpg'
         filter_cfg=dict(filter_empty_gt=False, min_size=16),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
+    class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json',
     pipeline=_lvis_pipeline,
 )
 

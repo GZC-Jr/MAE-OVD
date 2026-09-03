@@ -27,7 +27,7 @@ def _dataset(annotation_path: Path, annotation: dict):
     prompts = _load_json(PROMPT_PATH)
     return Objects365V1Dataset(
         ann_file=str(annotation_path),
-        data_root='/mnt/sdd/DuskDataSet/Train_dataset/Objects365/val',
+        data_root='workspace/data/Train_dataset/Objects365/val',
         data_prefix=dict(img=''),
         metainfo=dict(classes=tuple(item[0] for item in prompts)),
         test_mode=True,

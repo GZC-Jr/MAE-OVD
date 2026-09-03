@@ -89,7 +89,7 @@
   },
   "full_minival": {
     "images": 4809,
-    "annotation_file": "/mnt/sdd/DuskDataSet/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json",
+    "annotation_file": "workspace/data/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json",
     "baseline_source": "docs/tessera_pan_weights.md",
     "checkpoint": "work_dirs/tessera_pan_lvis_small_finetune_v2/iter_500.pth",
     "metrics_file": "work_dirs/tessera_pan_lvis_full_eval_after/20260824_190005/20260824_190005.json",

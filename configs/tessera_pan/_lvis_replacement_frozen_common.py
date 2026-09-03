@@ -10,11 +10,25 @@ Tessera arm additionally trains its architecture-owned tensors. This draft is
 made immutable only by ``pre_register_tessera_replacement.py`` before launch.
 """
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 _base_ = './_obj365_full_probe_common.py'
 
-repo_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
-yolow_root = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World'
-lvis_root = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS'
+repo_root = str(WORKSPACE_CODE / 'MAE-OVD''
+yolow_root = str(WORKSPACE_CODE / 'YOLO-World''
+lvis_root = 'workspace/data/Train_dataset/LVIS'
 lvis_train_ann = f'{lvis_root}/annotations/lvis_v1_train.json'
 lvis_minival_ann = f'{lvis_root}/lvis_v1_minival_inserted_image_name.json'
 lvis_class_text_path = f'{yolow_root}/data/texts/lvis_v1_class_texts.json'

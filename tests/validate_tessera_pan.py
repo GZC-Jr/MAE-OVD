@@ -33,12 +33,26 @@ import torch
 from maeovd.models.necks.tessera_pan import TesseraPAN
 from yolo_world.models.necks.yolo_world_pafpn import YOLOWorldPAFPN
 
-REPO_ROOT = Path('/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD')
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+REPO_ROOT = Path(str(WORKSPACE_CODE / 'MAE-OVD'')
 CKPT_PATH = Path(
-    '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/'
+    str(WORKSPACE_CODE / 'YOLO-World'/weights/'
     'yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth')
 LOCKED_TESSERA_PATH = Path(
-    '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/work_dirs/'
+    str(WORKSPACE_CODE / 'MAE-OVD'/work_dirs/'
     'tessera_pan_lvis_small_finetune_v2/iter_500.pth')
 LOCKED_TESSERA_SHA256 = (
     '8aa5771cfc0305e26c7dc73202d599be048eb4a2335d6be9bb365d114615f6d5')

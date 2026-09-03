@@ -7,6 +7,20 @@ import numpy as np
 import torch
 from collections import defaultdict
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -31,10 +45,10 @@ def build_model(ckpt_path, label):
     print(f"Building {label}...")
     print(f"{'='*60}")
 
-    LOCAL_CLIP = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+    LOCAL_CLIP = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 
     cfg = Config.fromfile(
-        '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/'
+        str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/'
         'yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py')
     cfg.model.backbone.text_model.model_name = LOCAL_CLIP
     cfg.model.backbone.text_model.frozen_modules = ['all']
@@ -191,7 +205,7 @@ def run_eval(model, num_images=100, score_thresh=0.05):
     start_time = time.time()
     
     # LVIS texts
-    with open('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json') as f:
+    with open(str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json') as f:
         class_texts = json.load(f)
     texts = [c[0] if isinstance(c, list) else c for c in class_texts]
     
@@ -213,10 +227,10 @@ def run_eval(model, num_images=100, score_thresh=0.05):
     ])
     
     # Load LVIS images
-    ann_path = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json'
+    ann_path = 'workspace/data/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json'
     with open(ann_path) as f:
         ann_data = json.load(f)
-    img_root = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS'
+    img_root = 'workspace/data/Train_dataset/LVIS'
     
     # Build image info
     img_infos = {}
@@ -315,7 +329,7 @@ def main():
     score_thresh = 0.05
     
     # 1. Baseline YOLO-World
-    yolow_path = ('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/'
+    yolow_path = (str(WORKSPACE_CODE / 'YOLO-World'/weights/'
                    'yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth')
     model_base = build_model(yolow_path, "YOLO-World Baseline")
     base_results = run_eval(model_base, num_images=num_images, score_thresh=score_thresh)

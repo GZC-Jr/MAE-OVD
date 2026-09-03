@@ -11,7 +11,7 @@ Usage:
     python tools/prepare_lvis_base_subset.py
 
 Input:
-    /mnt/sdd/DuskDataSet/Train_dataset/LVIS/annotations/lvis_v1_train.json
+    workspace/data/Train_dataset/LVIS/annotations/lvis_v1_train.json
         (or any other LVIS train JSON passed via --src)
 
 Output:
@@ -36,7 +36,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument(
         "--src",
-        default="/mnt/sdd/DuskDataSet/Train_dataset/LVIS/annotations/lvis_v1_train.json",
+        default="workspace/data/Train_dataset/LVIS/annotations/lvis_v1_train.json",
         help="Source LVIS train annotation JSON.",
     )
     parser.add_argument(

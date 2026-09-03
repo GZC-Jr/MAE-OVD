@@ -6,7 +6,21 @@
 # Full Objects365 training: 545k images, no validation (smoke).
 # Reuses YOLO-World's backbone, CLIP, optimizer, EMA, ATSS.
 
-_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 6 层)
+    return Path(__file__).resolve().parents[6]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+_base_ = str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.bitl_pan'],
@@ -22,10 +36,10 @@ base_lr = 2e-4
 weight_decay = 0.025
 
 # Official YOLO-World v2-l 1280ft checkpoint.
-load_from = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+load_from = str(WORKSPACE_CODE / 'YOLO-World'/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 
 # Local CLIP to avoid HuggingFace online.
-text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 
 # ── *** The single architectural diff: BiTL-PAN *** ──────────────────────
 model = dict(
@@ -45,12 +59,12 @@ obj365v1_train_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5Objects365V1Dataset',
-        data_root='/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train',
+        data_root='workspace/data/Train_dataset/Objects365/train',
         ann_file='butian_obj_train_v1only_clean.json',
         data_prefix=dict(img=''),
         filter_cfg=dict(filter_empty_gt=False, min_size=32),
     ),
-    class_text_path='/mnt/sdd/DuskDataSet/Train_dataset/Objects365/obj365v1_class_texts.json',
+    class_text_path='workspace/data/Train_dataset/Objects365/obj365v1_class_texts.json',
 )
 
 train_dataloader = dict(

@@ -24,7 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA_MANIFEST = (
     REPO_ROOT / 'data/tessera_pan_replacement_v1val/protocol_manifest.json')
 DEFAULT_OBJECTS365_TRAIN_ANN = Path(
-    '/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train/'
+    'workspace/data/Train_dataset/Objects365/train/'
     'butian_obj_train_v1only_clean.json')
 DEFAULT_OBJECTS365_CLASS_TEXT = (
     REPO_ROOT.parent / 'YOLO-World/data/texts/obj365v1_class_texts.json')
@@ -40,7 +40,7 @@ DEFAULT_LVIS_REPVL_CONFIG = (
 DEFAULT_LVIS_TESSERA_CONFIG = (
     REPO_ROOT / 'configs/tessera_pan/'
     'tessera_pan_lvis_replacement_frozen_10k.py')
-DEFAULT_LVIS_ROOT = Path('/mnt/sdd/DuskDataSet/Train_dataset/LVIS')
+DEFAULT_LVIS_ROOT = Path('workspace/data/Train_dataset/LVIS')
 DEFAULT_LVIS_TRAIN_ANN = DEFAULT_LVIS_ROOT / 'annotations/lvis_v1_train.json'
 DEFAULT_LVIS_MINIVAL_ANN = (
     DEFAULT_LVIS_ROOT / 'lvis_v1_minival_inserted_image_name.json')

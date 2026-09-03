@@ -13,7 +13,21 @@
 # Hardware: 2 GPUs, batch_size_per_gpu=4, effective batch = 8.
 # Launch:   bash tools/dist_train.sh configs/pretrain/v2_l_bitl_pan_50k_365class_50ep_2gpu.py 2
 
-_base_ = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 6 层)
+    return Path(__file__).resolve().parents[6]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+_base_ = str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 custom_imports = dict(
     imports=['yolo_world', 'maeovd.models.necks.bitl_pan'],
@@ -34,10 +48,10 @@ num_training_classes = 365         # was: 80
 num_test_classes = 1203           # keep for LVIS evaluation
 
 # Official YOLO-World v2-l 1280ft checkpoint.
-load_from = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+load_from = str(WORKSPACE_CODE / 'YOLO-World'/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 
 # Local CLIP to avoid HuggingFace online.
-text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 
 # ── Model: update head to 365 classes ────────────────────────────────────
 model = dict(
@@ -91,7 +105,7 @@ train_pipeline = [
     dict(type='mmdet.RandomFlip', prob=0.5),
     # Key change: train on ALL 365 classes
     dict(type='RandomLoadText',
-         text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
+         text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json',
          prompt_format='{}',
          num_neg_samples=(365, 365),
          max_num_samples=365),
@@ -110,12 +124,12 @@ obj365_50k_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5Objects365V1Dataset',
-        data_root='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_50k_subset',
+        data_root=str(WORKSPACE_CODE / 'MAE-OVD'/data/obj365_50k_subset',
         ann_file='annotations/annotations.json',
         data_prefix=dict(img=''),
         filter_cfg=dict(filter_empty_gt=False, min_size=16),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
+    class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json',
     pipeline=train_pipeline,
 )
 

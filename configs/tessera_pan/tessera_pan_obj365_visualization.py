@@ -1,8 +1,22 @@
 """Label-audited Objects365 visualization for the locked Tessera candidate."""
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 _base_ = './tessera_pan_obj365_smoke_vlg_attention_gate.py'
 
-repo_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
+repo_root = str(WORKSPACE_CODE / 'MAE-OVD''
 release_root = f'{repo_root}/work_dirs/tessera_pan_finetune_recovery/release'
 development2_ann = (
     f'{repo_root}/data/tessera_pan_replacement_v1val/'

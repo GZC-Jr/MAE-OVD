@@ -5,6 +5,20 @@ from pathlib import Path
 from mmengine.config import Config
 
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_ROOT = ROOT / "configs" / "tessera_pan"
 LOCKED_CHECKPOINT = (
@@ -95,8 +109,7 @@ def test_full_adapt_v2_configs_replace_the_inherited_frozen_optimizer():
 
 def test_baseline_configs_use_the_official_repvl_neck_and_checkpoint():
     official = (
-        "/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/"
-        "yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth"
+        str(WORKSPACE_CODE / "YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth")
     )
     for name in (
         "yolo_world_anti_uav_detection_v1.py",

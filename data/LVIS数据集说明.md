@@ -14,7 +14,7 @@
 ## 1. 数据集根目录
 
 ```
-/mnt/sdd/DuskDataSet/Train_dataset/LVIS/
+workspace/data/Train_dataset/LVIS/
 ```
 
 ```
@@ -148,7 +148,7 @@ LVIS/
 ```python
 import json
 
-lvis_root = "/mnt/sdd/DuskDataSet/Train_dataset/LVIS"
+lvis_root = "workspace/data/Train_dataset/LVIS"
 
 with open(f"{lvis_root}/annotations/lvis_v1_val.json", 'r') as f:
     data = json.load(f)
@@ -163,7 +163,7 @@ categories = data['categories']   # 1203 个类别
 ```python
 import json
 
-lvis_root = "/mnt/sdd/DuskDataSet/Train_dataset/LVIS"
+lvis_root = "workspace/data/Train_dataset/LVIS"
 
 with open(f"{lvis_root}/lvis_v1_minival_inserted_image_name.json", 'r') as f:
     minival = json.load(f)
@@ -197,8 +197,8 @@ LVIS 使用与 COCO 相同的图像文件：
 ```python
 import os.path as osp
 
-lvis_root = "/mnt/sdd/DuskDataSet/Train_dataset/LVIS"
-coco_root = "/mnt/sdd/DuskDataSet/Train_dataset/COCO"
+lvis_root = "workspace/data/Train_dataset/LVIS"
+coco_root = "workspace/data/Train_dataset/COCO"
 
 image_entry = data['images'][0]
 file_name = image_entry['file_name']  # "000000364.jpg"
@@ -213,9 +213,9 @@ train_img_path = osp.join(coco_root, "train2017", file_name)
 
 | Split | 路径 |
 |-------|------|
-| Train images | `/mnt/sdd/DuskDataSet/Train_dataset/LVIS/train2017/` |
-| Val images | `/mnt/sdd/DuskDataSet/Train_dataset/LVIS/val2017/` |
-| Test images | `/mnt/sdd/DuskDataSet/Train_dataset/LVIS/test2017/` |
+| Train images | `workspace/data/Train_dataset/LVIS/train2017/` |
+| Val images | `workspace/data/Train_dataset/LVIS/val2017/` |
+| Test images | `workspace/data/Train_dataset/LVIS/test2017/` |
 
 ---
 
@@ -237,7 +237,7 @@ train_img_path = osp.join(coco_root, "train2017", file_name)
 
 ```python
 # YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_lvis_minival.py
-lvis_root = "/mnt/sdd/DuskDataSet/Train_dataset/LVIS"
+lvis_root = "workspace/data/Train_dataset/LVIS"
 ann_file = "lvis_v1_minival_inserted_image_name.json"
 ```
 
@@ -245,7 +245,7 @@ ann_file = "lvis_v1_minival_inserted_image_name.json"
 
 ```python
 # PTT/tests/validate/validate_mraw_weighted_lvis_50ep.py
-lvis_root = "/mnt/sdd/DuskDataSet/Train_dataset/LVIS"
+lvis_root = "workspace/data/Train_dataset/LVIS"
 ann_file = "lvis_v1_minival_inserted_image_name.json"
 ```
 
@@ -255,7 +255,7 @@ ann_file = "lvis_v1_minival_inserted_image_name.json"
 import json
 import os.path as osp
 
-LVIS_ROOT = "/mnt/sdd/DuskDataSet/Train_dataset/LVIS"
+LVIS_ROOT = "workspace/data/Train_dataset/LVIS"
 ANN_FILE = f"{LVIS_ROOT}/lvis_v1_minival_inserted_image_name.json"
 VAL_IMAGES = f"{LVIS_ROOT}/val2017"
 

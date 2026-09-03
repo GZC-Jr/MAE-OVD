@@ -5,6 +5,20 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -20,7 +34,7 @@ torch.cuda.empty_cache()
 gc.collect()
 
 # Load LVIS class names
-with open('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json') as f:
+with open(str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json') as f:
     class_texts = json.load(f)
 
 num_classes = len(class_texts)
@@ -28,15 +42,15 @@ class_names = [c[0] if isinstance(c, list) else c for c in class_texts]
 
 # Build model
 cfg = Config.fromfile(
-    '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/'
+    str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/'
     'yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py')
-cfg.model.backbone.text_model.model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+cfg.model.backbone.text_model.model_name = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 cfg.model.backbone.text_model.frozen_modules = ['all']
 
 init_default_scope('mmyolo')
 model = MODELS.build(cfg.model)
 
-ckpt_path = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+ckpt_path = str(WORKSPACE_CODE / 'YOLO-World'/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=False)
 sd = ckpt.get('state_dict', ckpt)
 result = model.load_state_dict(sd, strict=False)
@@ -58,7 +72,7 @@ print(f"Text features shape: {txt_feats.shape}")  # Should be (1, 1203, 512)
 print("\n--- Testing with real image ---")
 from PIL import Image
 
-img_path = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/val2017/000000397133.jpg'
+img_path = 'workspace/data/Train_dataset/LVIS/val2017/000000397133.jpg'
 img = Image.open(img_path).convert('RGB')
 img_np = np.array(img)
 print(f"Image shape: {img_np.shape}")
@@ -120,7 +134,7 @@ for idx in top_classes[:5]:
 # Check similarity for GT classes
 print("\n--- Checking GT classes ---")
 # Get GT for this image
-ann_path = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json'
+ann_path = 'workspace/data/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json'
 with open(ann_path) as f:
     ann_data = json.load(f)
 

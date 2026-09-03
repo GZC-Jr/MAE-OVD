@@ -17,6 +17,20 @@
 #   PYTHONPATH=".:third_party/mmyolo:$PYTHONPATH" bash tools/train.py \
 #     configs/pretrain/mae_pretrain_v2_l_obj365.py
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 _base_ = '../../../YOLO-World/configs/pretrain/yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py'
 
 custom_imports = dict(
@@ -51,10 +65,10 @@ mae_decoder_type = 'MAEDecoderMultiScale'  # Multi-scale decoder for better reco
 # =========================================================
 # Load the official YOLO-World v2-l 1280ft checkpoint as initialization
 # This ensures the backbone starts from a strong pretrained state
-load_from = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+load_from = str(WORKSPACE_CODE / 'YOLO-World'/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 
 # Local CLIP path
-text_model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+text_model_name = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 
 # =========================================================
 # Model Configuration
@@ -207,10 +221,10 @@ train_dataloader = dict(
                         rank=0, seed=0),
     dataset=dict(
         type='MultiModalDataset',
-        class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
+        class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json',
         dataset=dict(
             type='YOLOv5Objects365V1Dataset',
-            data_root='/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train',
+            data_root='workspace/data/Train_dataset/Objects365/train',
             ann_file='butian_obj_train_v1only_clean.json',
             data_prefix=dict(img=''),
             filter_cfg=dict(filter_empty_gt=False, min_size=16)),

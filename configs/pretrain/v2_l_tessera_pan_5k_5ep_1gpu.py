@@ -14,7 +14,21 @@
 #     both at priority='HIGHEST'), 3+10 freeze/ramp schedule, so we can
 #     observe what happens when both end on epoch 5.
 
-_base_ = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/configs/pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+_base_ = '../pretrain/v2_l_tessera_pan_50k_50ep_2gpu.py'
 
 # Need to re-declare custom_imports to include BaselineParamwiseFreeze.
 custom_imports = dict(
@@ -39,12 +53,12 @@ obj365_5k_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5Objects365V1Dataset',
-        data_root='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_5k_subset',
+        data_root=str(WORKSPACE_CODE / 'MAE-OVD'/data/obj365_5k_subset',
         ann_file='annotations/annotations.json',
         data_prefix=dict(img=''),
         filter_cfg=dict(filter_empty_gt=False, min_size=16),
     ),
-    class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
+    class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json',
     pipeline=_base_.train_pipeline,
 )
 

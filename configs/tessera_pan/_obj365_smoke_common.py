@@ -16,8 +16,22 @@ losses/gradients and updated all four modules at about 2.1 GiB peak memory.
 
 import json
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 _base_ = (
-    '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/'
+    str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/'
     'yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_'
     'obj365v1_goldg_train_1280ft_lvis_minival.py')
 
@@ -28,8 +42,8 @@ custom_imports = dict(
     ],
     allow_failed_imports=False)
 
-repo_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
-yolow_root = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World'
+repo_root = str(WORKSPACE_CODE / 'MAE-OVD''
+yolow_root = str(WORKSPACE_CODE / 'YOLO-World''
 checkpoint = (
     f'{yolow_root}/weights/'
     'yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth')
@@ -123,7 +137,7 @@ train_dataloader = dict(
         dataset=dict(
             type='YOLOv5Objects365V1Dataset',
             data_root=(
-                '/mnt/sdd/DuskDataSet/Train_dataset/Objects365/val'),
+                'workspace/data/Train_dataset/Objects365/val'),
             ann_file=(
                 f'{repo_root}/data/tessera_pan_smoke_v1val/'
                 'train_annotations.json'),
@@ -139,7 +153,7 @@ heldout_dataset = dict(
     class_text_path=class_text_path,
     dataset=dict(
         type='YOLOv5Objects365V1Dataset',
-        data_root='/mnt/sdd/DuskDataSet/Train_dataset/Objects365/val',
+        data_root='workspace/data/Train_dataset/Objects365/val',
         ann_file=heldout_ann,
         data_prefix=dict(img=''),
         metainfo=obj365_metainfo,

@@ -5,10 +5,24 @@ official 1280 fine-tuned YOLO-World checkpoint so the baseline comparison is
 not an official checkpoint loaded into a randomly initialised Tessera neck.
 """
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 _base_ = './tessera_pan_anti_uav_detection_v1.py'
 
 official_checkpoint = (
-    '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/'
+    str(WORKSPACE_CODE / 'YOLO-World'/weights/'
     'yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth')
 official_checkpoint_sha256 = (
     '9babe3f6e2b73cd64f545b59de358fc7c47a85059cda9767f0a69f6bfae42d6d')

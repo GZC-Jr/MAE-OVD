@@ -14,7 +14,7 @@
 ## 1. 数据集根目录
 
 ```
-/mnt/sdd/DuskDataSet/Train_dataset/Objects365/
+workspace/data/Train_dataset/Objects365/
 ```
 
 ```
@@ -37,7 +37,7 @@ Objects365/
 ### 2.1 标注文件路径
 
 ```
-/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train/butian_obj_train.json
+workspace/data/Train_dataset/Objects365/train/butian_obj_train.json
 ```
 
 - **格式**：单行大 JSON（COCO-style）
@@ -110,7 +110,7 @@ Objects365/
 ### 3.1 文件路径
 
 ```
-/mnt/sdd/DuskDataSet/Train_dataset/Objects365/obj365v1_class_texts.json
+workspace/data/Train_dataset/Objects365/obj365v1_class_texts.json
 ```
 
 ### 3.2 格式
@@ -143,7 +143,7 @@ Objects365/
 ```python
 import json
 
-data_root = "/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train"
+data_root = "workspace/data/Train_dataset/Objects365/train"
 
 with open(f"{data_root}/butian_obj_train.json", 'r') as f:
     data = json.loads(f.readline())
@@ -152,7 +152,7 @@ with open(f"{data_root}/butian_obj_train.json", 'r') as f:
 image_entry = data['images'][0]
 # file_name: "images/patch8/objects365_v1_00420917.jpg"
 image_path = f"{data_root}/{image_entry['file_name']}"
-# -> /mnt/sdd/DuskDataSet/Train_dataset/Objects365/train/images/patch8/objects365_v1_00420917.jpg
+# -> workspace/data/Train_dataset/Objects365/train/images/patch8/objects365_v1_00420917.jpg
 ```
 
 ---
@@ -164,7 +164,7 @@ image_path = f"{data_root}/{image_entry['file_name']}"
 ```python
 import json
 
-data_root = "/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train"
+data_root = "workspace/data/Train_dataset/Objects365/train"
 ann_file = f"{data_root}/butian_obj_train.json"
 
 with open(ann_file, 'r') as f:
@@ -193,7 +193,7 @@ boxes = [ann for ann in data['annotations'] if ann['image_id'] == image_id]
 ### 6.4 类别 ID 到名称
 
 ```python
-with open("/mnt/sdd/DuskDataSet/Train_dataset/Objects365/obj365v1_class_texts.json", 'r') as f:
+with open("workspace/data/Train_dataset/Objects365/obj365v1_class_texts.json", 'r') as f:
     class_texts = json.load(f)
 
 category_name = class_texts[str(84)]  # "Traffic light"
@@ -234,7 +234,7 @@ import json
 import random
 
 # 1. 加载标注
-DATA_ROOT = "/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train"
+DATA_ROOT = "workspace/data/Train_dataset/Objects365/train"
 ANN_FILE = f"{DATA_ROOT}/butian_obj_train.json"
 
 with open(ANN_FILE, 'r') as f:
@@ -306,9 +306,9 @@ image.save(output_path, quality=95)
 训练配置文件：`configs/pretrain/bitl_ifsd_obj365.py`
 
 ```python
-data_root = "/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train"
+data_root = "workspace/data/Train_dataset/Objects365/train"
 ann_file = "butian_obj_train.json"
-class_texts = "/mnt/sdd/DuskDataSet/Train_dataset/Objects365/obj365v1_class_texts.json"
+class_texts = "workspace/data/Train_dataset/Objects365/obj365v1_class_texts.json"
 ```
 
 ---
@@ -376,7 +376,7 @@ dataset = dict(
 # 方案 B: data_root 直接指到包含 patchN/ 的目录,data_prefix=''
 dataset = dict(
     type='YOLOv5Objects365V1Dataset',
-    data_root='/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train/',
+    data_root='workspace/data/Train_dataset/Objects365/train/',
     ann_file='butian_obj_train.json',
     data_prefix=dict(img=''),  # ✅
 )
@@ -430,12 +430,12 @@ for i in random.sample(range(len(ds)), 5):
 data/
 ├── smoke_subset/
 │   ├── annotations.json
-│   └── images -> /mnt/sdd/DuskDataSet/Train_dataset/Objects365/train/images
+│   └── images -> workspace/data/Train_dataset/Objects365/train/images
 ├── obj365_2k_subset/
 │   └── annotations.json                      # 只有标注，没有 symlink
 └── obj365_50k_subset/
     ├── annotations/annotations.json
-    └── images -> /mnt/sdd/DuskDataSet/Train_dataset/Objects365/train/images
+    └── images -> workspace/data/Train_dataset/Objects365/train/images
 ```
 
 ### 11.2 配套 config 与（data_root, ann_file, data_prefix）三元组
@@ -452,7 +452,7 @@ data/
 | 来源 | 路径 | 适用 config |
 |------|------|------------|
 | 共享（YOLO-World） | `/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json` | smoke / 2k / 50k 三个 config 都用这个 |
-| 本地（DuskDataSet） | `/mnt/sdd/DuskDataSet/Train_dataset/Objects365/obj365v1_class_texts.json` | `v2_l_bitl_pan_obj365_5ep_smoke.py` 用这个 |
+| 本地（DuskDataSet） | `workspace/data/Train_dataset/Objects365/obj365v1_class_texts.json` | `v2_l_bitl_pan_obj365_5ep_smoke.py` 用这个 |
 
 两个文件内容相同（365 个类别），选哪个都行。**别两个混着改**——以后 class 列表变化时改一个就行。
 
@@ -464,7 +464,7 @@ data/
 2. **建立 `images` symlink**（如果 subset 目录想独立指 `data_root`）：
 
    ```bash
-   ln -s /mnt/sdd/DuskDataSet/Train_dataset/Objects365/train/images \
+   ln -s workspace/data/Train_dataset/Objects365/train/images \
          /mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/<your_subset>/images
    ```
 3. **写新 config**，三件套 = (`data_root`, `ann_file`, `data_prefix=''`)，**不写 `'images/'`**。

@@ -16,8 +16,22 @@ only; it cannot establish the final replacement claim.
 import json
 
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 _base_ = (
-    '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/'
+    str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/'
     'yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_'
     'obj365v1_goldg_train_1280ft_lvis_minival.py')
 
@@ -25,10 +39,10 @@ custom_imports = dict(
     imports=['yolo_world'],
     allow_failed_imports=False)
 
-repo_root = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
-yolow_root = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World'
-obj365_train_root = '/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train'
-obj365_val_root = '/mnt/sdd/DuskDataSet/Train_dataset/Objects365/val'
+repo_root = str(WORKSPACE_CODE / 'MAE-OVD''
+yolow_root = str(WORKSPACE_CODE / 'YOLO-World''
+obj365_train_root = 'workspace/data/Train_dataset/Objects365/train'
+obj365_val_root = 'workspace/data/Train_dataset/Objects365/val'
 checkpoint = (
     f'{yolow_root}/weights/'
     'yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth')

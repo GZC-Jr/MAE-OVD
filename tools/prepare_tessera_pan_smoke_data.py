@@ -10,14 +10,28 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = Path(
-    '/mnt/sdd/DuskDataSet/Train_dataset/Objects365/val/'
+    'workspace/data/Train_dataset/Objects365/val/'
     'butian_obj_val_v1only.json')
 DEFAULT_IMAGE_ROOT = Path(
-    '/mnt/sdd/DuskDataSet/Train_dataset/Objects365/val')
+    'workspace/data/Train_dataset/Objects365/val')
 DEFAULT_PROMPTS = Path(
-    '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/'
+    str(WORKSPACE_CODE / 'YOLO-World'/data/texts/'
     'obj365v1_class_texts.json')
 DEFAULT_OUTPUT_DIR = REPO_ROOT / 'data/tessera_pan_smoke_v1val'
 

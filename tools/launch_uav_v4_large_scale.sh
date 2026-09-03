@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
 set -u
 
-MAE_ROOT="/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD"
+# 获取 GZC_ROOT：优先环境变量，否则从脚本位置推断
+if [[ -z "${GZC_ROOT:-}" ]]; then
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    GZC_ROOT="$(cd "${SCRIPT_DIR}/../../../../" && pwd)"
+    export GZC_ROOT
+fi
+
+WORKSPACE_CODE="${GZC_ROOT}/workspace/code"
+MAE_ROOT="${WORKSPACE_CODE}/MAE-OVD"
 PYTHON_BIN="${PYTHON_BIN:-/home/user/.conda/envs/ptt/bin/python}"
-PYTHONPATH_VALUE="${MAE_ROOT}:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/third_party/mmyolo:/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/third_party/mmdet"
+PYTHONPATH_VALUE="${MAE_ROOT}:${WORKSPACE_CODE}/YOLO-World:${WORKSPACE_CODE}/YOLO-World/third_party/mmyolo:${WORKSPACE_CODE}/YOLO-World/third_party/mmdet"
 export MAE_ROOT PYTHON_BIN PYTHONPATH_VALUE
 
 WEB_ROOT="${MAE_ROOT}/work_dirs/uav_ovd/webuav_large_scale_tessera_pan_lvis_v4"

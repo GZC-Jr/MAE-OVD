@@ -13,6 +13,20 @@ import os
 import json
 import torch
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -93,14 +107,14 @@ def evaluate(model, cfg, work_dir, label, num_images=None):
 
 def main():
     mae_ckpt = "work_dirs/mae_pretrain_v2l_obj365/iter_215000.pth"
-    yolow_baseline_ckpt = ("/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/"
+    yolow_baseline_ckpt = (str(WORKSPACE_CODE / "YOLO-World/weights/") +
                              "yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth")
 
     # ── 1. Baseline: standard YOLO-World detector with original weights ──────
     print("\n" + "="*70)
     print("EVAL 1: YOLO-World baseline (original pretrain weights)")
     print("="*70)
-    eval_cfg_path = ("/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/"
+    eval_cfg_path = (str(WORKSPACE_CODE / "YOLO-World/configs/pretrain/") +
                      "yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py")
 
     model_base, cfg_base = build_detector(eval_cfg_path)

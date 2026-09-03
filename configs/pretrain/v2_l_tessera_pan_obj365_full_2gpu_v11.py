@@ -23,6 +23,20 @@
 #      scheduler registry). v10's top-level ``param_scheduler=`` failed
 #      with KeyError and never started training.
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 custom_imports = dict(
     allow_failed_imports=False,
     imports=[
@@ -63,7 +77,7 @@ model = dict(
             act_cfg=dict(type='SiLU', inplace=True)),
         text_model=dict(
             type='HuggingCLIPLanguageBackbone',
-            model_name='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32',
+            model_name=str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32',
             frozen_modules=['all'])),
     neck=dict(
         type='TesseraPAN',
@@ -154,7 +168,7 @@ train_pipeline = [
     # FIX v11: was (80, 80) without padding in v9 -> restored to YOLO-World
     # official (1203, 1203) with padding_to_max=True.
     dict(type='RandomLoadText',
-         text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
+         text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json',
          prompt_format='{}',
          num_neg_samples=(1203, 1203),
          max_num_samples=80,
@@ -178,10 +192,10 @@ train_dataloader = dict(
                         rank=0, seed=0),
     dataset=dict(
         type='MultiModalDataset',
-        class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json',
+        class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json',
         dataset=dict(
             type='YOLOv5Objects365V1Dataset',
-            data_root='/mnt/sdd/DuskDataSet/Train_dataset/Objects365/train',
+            data_root='workspace/data/Train_dataset/Objects365/train',
             ann_file='butian_obj_train_v1only_clean.json',
             data_prefix=dict(img=''),
             filter_cfg=dict(filter_empty_gt=False, min_size=16)),
@@ -313,5 +327,5 @@ log_level = 'INFO'
 log_processor = dict(type='LogProcessor', window_size=50, by_epoch=True)
 
 # --- load the YOLO-World v2-l 1280-ft ckpt as warm start ---
-load_from = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+load_from = str(WORKSPACE_CODE / 'YOLO-World'/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 resume = False

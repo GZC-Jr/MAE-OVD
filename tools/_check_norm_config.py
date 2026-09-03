@@ -1,6 +1,20 @@
 #!/usr/bin/env python3
 """Check the norm layer configuration."""
 import sys
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -14,9 +28,9 @@ from mmyolo.registry import MODELS
 
 # Build model
 cfg = Config.fromfile(
-    '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/'
+    str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/'
     'yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py')
-cfg.model.backbone.text_model.model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+cfg.model.backbone.text_model.model_name = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 cfg.model.backbone.text_model.frozen_modules = ['all']
 
 print("\n=== Config ===")
@@ -54,7 +68,7 @@ for i, cls_contrast in enumerate(head_module.cls_contrasts):
 
 # Check checkpoint loading
 print("\n=== Checkpoint Loading ===")
-ckpt_path = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+ckpt_path = str(WORKSPACE_CODE / 'YOLO-World'/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 import torch
 ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=False)
 sd = ckpt.get('state_dict', ckpt)

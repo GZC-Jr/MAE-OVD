@@ -5,8 +5,22 @@ records. Use ijson-style streaming so we don't blow memory.
 """
 import os, sys
 
-OBJ365 = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_50k_subset/annotations/annotations.json'
-LVIS   = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/annotations/lvis_v1_train.json'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+OBJ365 = str(WORKSPACE_CODE / 'MAE-OVD'/data/obj365_50k_subset/annotations/annotations.json'
+LVIS   = 'workspace/data/Train_dataset/LVIS/annotations/lvis_v1_train.json'
 
 
 def fast_counts(path):

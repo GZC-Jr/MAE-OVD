@@ -1,5 +1,19 @@
 """Debug: compare MAE backbone vs standard backbone key names."""
 import sys
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -12,11 +26,11 @@ from mmengine.registry import init_default_scope
 from mmyolo.registry import MODELS
 import torch
 
-LOCAL_CLIP = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+LOCAL_CLIP = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 
 # Build standard YOLOWorldDetector
 cfg = Config.fromfile(
-    '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/'
+    str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/'
     'yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py')
 cfg.model.backbone.text_model.model_name = LOCAL_CLIP
 cfg.model.backbone.text_model.frozen_modules = ['all']

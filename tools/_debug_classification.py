@@ -3,6 +3,20 @@ import sys, os, json
 import torch
 import numpy as np
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -22,11 +36,11 @@ os.environ.setdefault('LOCAL_RANK', '0')
 
 def test_classification():
     """Test if the model can correctly classify different text classes."""
-    LOCAL_CLIP = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+    LOCAL_CLIP = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
 
     # Build model
     cfg = Config.fromfile(
-        '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/'
+        str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/'
         'yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py')
     cfg.model.backbone.text_model.model_name = LOCAL_CLIP
     cfg.model.backbone.text_model.frozen_modules = ['all']
@@ -44,7 +58,7 @@ def test_classification():
     model = model.to('cuda').eval()
 
     # LVIS texts
-    with open('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json') as f:
+    with open(str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json') as f:
         class_texts = json.load(f)
     texts = [c[0] if isinstance(c, list) else c for c in class_texts]
     print(f"\nTotal classes: {len(texts)}")
@@ -69,13 +83,13 @@ def test_classification():
                         'scale_factor', 'pad_param'))
     ])
 
-    img_path = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/images/sweater.jpg'
+    img_path = 'workspace/data/Train_dataset/LVIS/images/sweater.jpg'
     if not os.path.exists(img_path):
         # Find any existing image
-        ann_path = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json'
+        ann_path = 'workspace/data/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json'
         with open(ann_path) as f:
             ann_data = json.load(f)
-        img_root = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS'
+        img_root = 'workspace/data/Train_dataset/LVIS'
         for img in ann_data['images'][:100]:
             p = os.path.join(img_root, img['file_name'])
             if os.path.exists(p):

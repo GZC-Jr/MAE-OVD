@@ -1,9 +1,23 @@
 """Locked TesseraPAN candidate evaluation on the untouched audit split."""
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 _base_ = './tessera_pan_obj365_smoke_vlg_attention_gate.py'
 
 audit_ann = (
-    '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/'
+    str(WORKSPACE_CODE / 'MAE-OVD'/'
     'data/tessera_pan_smoke_v1val/audit_annotations.json')
 heldout_ann = audit_ann
 

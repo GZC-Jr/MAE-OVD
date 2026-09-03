@@ -100,7 +100,7 @@ def test_replacement_configs_include_trainability_and_batch_norm_audits():
 
 def test_lvis_replacement_configs_lock_the_paired_data_budget_and_vocab():
     reference, candidate = _lvis_configs()
-    lvis_root = Path('/mnt/sdd/DuskDataSet/Train_dataset/LVIS')
+    lvis_root = Path('workspace/data/Train_dataset/LVIS')
     train_ann = lvis_root / 'annotations/lvis_v1_train.json'
     minival_ann = lvis_root / 'lvis_v1_minival_inserted_image_name.json'
     class_text = (REPO_ROOT.parent / 'YOLO-World/data/texts/'

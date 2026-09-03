@@ -18,8 +18,22 @@ import traceback
 from typing import Any, Dict
 
 # Project paths
-ROOT = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD'
-YW = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World'
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 5 层)
+    return Path(__file__).resolve().parents[5]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
+ROOT = str(WORKSPACE_CODE / 'MAE-OVD''
+YW = str(WORKSPACE_CODE / 'YOLO-World''
 os.environ['PYTHONPATH'] = (
     f'{ROOT}:{YW}:{YW}/third_party/mmyolo:{YW}/third_party/mmdet')
 
@@ -42,15 +56,15 @@ def build_pipeline(PIPELINES, mode: str = 'lvis'):
     # We re-use exactly the obj365 training pipeline from v7 but switch the
     # class_text_path & num_neg_samples at runtime.
     if mode == 'lvis':
-        text_path = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json'
+        text_path = str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json'
         num_neg = (1203, 1203)
         max_n = 80
     elif mode == 'obj365':
-        text_path = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/obj365v1_class_texts.json'
+        text_path = str(WORKSPACE_CODE / 'YOLO-World'/data/texts/obj365v1_class_texts.json'
         num_neg = (80, 80)
         max_n = 80
     elif mode == 'obj365_1203':
-        text_path = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json'
+        text_path = str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json'
         # We use obj365 images but LVIS negative pool — this is the interesting
         # cross-mix test for text alignment.
         num_neg = (1203, 1203)
@@ -105,7 +119,7 @@ def build_dataset(DATASETS, mode: str, ann_file: str, data_root: str,
 
     return DATASETS.build(
         dict(type='MultiModalDataset',
-             class_text_path='/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json',
+             class_text_path=str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json',
              dataset=inner,
              pipeline=pipeline))
 
@@ -122,7 +136,7 @@ def main():
     obj365_ds = build_dataset(
         DATASETS, 'obj365',
         ann_file='annotations/annotations.json',
-        data_root='/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_50k_subset',
+        data_root=str(WORKSPACE_CODE / 'MAE-OVD'/data/obj365_50k_subset',
         data_prefix='',
         pipeline=obj365_pl)
     print(f'  len={len(obj365_ds)}  classes(head 3)={obj365_ds.dataset.metainfo["classes"][:3]}')
@@ -141,7 +155,7 @@ def main():
         ann_file='annotations/lvis_v1_train.json',
         # mmdet's LVISV1Dataset rewrites coco_url -> 'train2017/<id>.jpg'
         # so data_root must point to the directory that contains train2017/
-        data_root='/mnt/sdd/DuskDataSet/Train_dataset/LVIS',
+        data_root='workspace/data/Train_dataset/LVIS',
         data_prefix='',
         pipeline=lvis_pl)
     print(f'  len={len(lvis_ds)}  classes_count={len(lvis_ds.dataset.metainfo["classes"])}')
@@ -168,13 +182,13 @@ def main():
     #    under a single 1203-dim cls_contrasts head without label collisions).
     print()
     print('=== overlap check: obj365 category_ids vs LVIS classes ===')
-    obj365_ann = json.load(open('/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/data/obj365_50k_subset/annotations/annotations.json'))
+    obj365_ann = json.load(open(str(WORKSPACE_CODE / 'MAE-OVD'/data/obj365_50k_subset/annotations/annotations.json'))
     obj365_cat_ids = sorted({c['id'] for c in obj365_ann['categories']})
     obj365_cat_names = {c['id']: c['name'].lower().replace(' ', '_').replace('/', '_')
                         for c in obj365_ann['categories']}
     print(f'  obj365 ncat = {len(obj365_cat_ids)}')
 
-    lvis_ann = json.load(open('/mnt/sdd/DuskDataSet/Train_dataset/LVIS/annotations/lvis_v1_train.json'))
+    lvis_ann = json.load(open('workspace/data/Train_dataset/LVIS/annotations/lvis_v1_train.json'))
     lvis_cat_ids = sorted({c['id'] for c in lvis_ann['categories']})
     lvis_cat_names = {c['id']: c['name'].lower() for c in lvis_ann['categories']}
     print(f'  lvis  ncat = {len(lvis_cat_ids)}')

@@ -5,6 +5,20 @@ import numpy as np
 import torch
 from collections import defaultdict
 
+
+from pathlib import Path
+import os
+
+def get_gzc_root():
+    """获取 GZC 根目录"""
+    if 'GZC_ROOT' in os.environ:
+        return Path(os.environ['GZC_ROOT'])
+    # 从当前文件推断 (向上 4 层)
+    return Path(__file__).resolve().parents[4]
+
+GZC_ROOT = get_gzc_root()
+WORKSPACE_CODE = GZC_ROOT / "workspace" / "code"
+
 sys.path.insert(0, '.')
 sys.path.insert(0, 'third_party/mmyolo')
 
@@ -20,9 +34,9 @@ from tqdm import tqdm
 
 def build_model(ckpt_path, label):
     cfg = Config.fromfile(
-        '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/configs/pretrain/'
+        str(WORKSPACE_CODE / 'YOLO-World'/configs/pretrain/'
         'yolo_world_v2_l_vlpan_bn_2e-3_100e_4x8gpus_obj365v1_goldg_train_1280ft_lvis_minival.py')
-    cfg.model.backbone.text_model.model_name = '/mnt/sdc/V4R/GZC/workspace/code/MAE-OVD/third_party/openai/clip-vit-base-patch32'
+    cfg.model.backbone.text_model.model_name = str(WORKSPACE_CODE / 'MAE-OVD'/third_party/openai/clip-vit-base-patch32'
     cfg.model.backbone.text_model.frozen_modules = ['all']
     
     init_default_scope('mmyolo')
@@ -35,13 +49,13 @@ def build_model(ckpt_path, label):
     return model
 
 # Load texts
-with open('/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/data/texts/lvis_v1_class_texts.json') as f:
+with open(str(WORKSPACE_CODE / 'YOLO-World'/data/texts/lvis_v1_class_texts.json') as f:
     class_texts = json.load(f)
 texts_flat = [c[0] if isinstance(c, list) else c for c in class_texts]
 
 # Build baseline
 print("\n=== Baseline YOLO-World ===")
-baseline_path = '/mnt/sdc/V4R/GZC/workspace/code/YOLO-World/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
+baseline_path = str(WORKSPACE_CODE / 'YOLO-World'/weights/yolo_world_v2_l_obj365v1_goldg_pretrain_1280ft-9babe3f6.pth'
 baseline = build_model(baseline_path, "Baseline")
 baseline.reparameterize([texts_flat])
 
@@ -64,7 +78,7 @@ pipeline = Compose([
 ])
 
 # Load one image
-img_path = '/mnt/sdd/DuskDataSet/Train_dataset/LVIS/val2017/000000397133.jpg'
+img_path = 'workspace/data/Train_dataset/LVIS/val2017/000000397133.jpg'
 data = pipeline(dict(img_path=img_path, texts=[texts_flat]))
 inputs = data['inputs'].unsqueeze(0).cuda().float()
 inputs = inputs[:, [2, 1, 0], :, :] - 114.0
@@ -117,7 +131,7 @@ if len(results_mae) > 0:
 
 # GT for this image
 print("\nGT for this image:")
-with open('/mnt/sdd/DuskDataSet/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json') as f:
+with open('workspace/data/Train_dataset/LVIS/lvis_v1_minival_inserted_image_name.json') as f:
     ann_data = json.load(f)
 gt = [g for g in ann_data['annotations'] if g['image_id'] == 397133]
 gt_cats = sorted(set(g['category_id'] for g in gt))
