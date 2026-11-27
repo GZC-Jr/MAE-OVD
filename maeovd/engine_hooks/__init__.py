@@ -1,3 +1,7 @@
-from .paramwise_warmup import TesseraParamwiseWarmup
+from .freeze_batch_norm import FreezeBatchNormStatsHook
+from .tessera_trainability import TesseraTrainabilityHook
 
-__all__ = ['TesseraParamwiseWarmup']
+__all__ = [
+    'FreezeBatchNormStatsHook',
+    'TesseraTrainabilityHook',
+]

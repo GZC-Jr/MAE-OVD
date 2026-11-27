@@ -1,0 +1,630 @@
+{
+  "source_folder": "MAE-OVD_TesseraVersion",
+  "files": 64,
+  "total_bytes": 1391311460,
+  "entries": [
+    {
+      "path": "configs",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "configs/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "configs/__pycache__/tessera_pan_lvis_small_finetune.cpython-38.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 19502,
+      "sha256": "43586bcba56600b265283c40e636f0ebdfdd8d6a66671c5095970c377d321a20"
+    },
+    {
+      "path": "configs/tessera_pan_lvis_small_finetune.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 63530,
+      "sha256": "82e8b67111a8b4b300fa23946622098254947172f0e80666f5ef03ff94be6634"
+    },
+    {
+      "path": "docs",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "docs/README.md",
+      "mode": "0o664",
+      "type": "file",
+      "size": 4563,
+      "sha256": "1bd86722e9717373b3fe4d2d55c06d45e1bb3cd82c52a0969340daeb3d79c9d1"
+    },
+    {
+      "path": "docs/checkpoint_comparison.md",
+      "mode": "0o664",
+      "type": "file",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/neck_comparison_summary.md",
+      "mode": "0o664",
+      "type": "file",
+      "size": 14076,
+      "sha256": "aea22ea7c62626a097dceffa17973c63b9c7202f455efd050fbdba63d1a617af"
+    },
+    {
+      "path": "docs/tessera_pan_architecture.md",
+      "mode": "0o664",
+      "type": "file",
+      "size": 18148,
+      "sha256": "4108c129e10e5b2251e5e0ee40e1333b498c20c8bb02c26d2ba8251b5077724d"
+    },
+    {
+      "path": "docs/tessera_pan_flowchart.md",
+      "mode": "0o664",
+      "type": "file",
+      "size": 17012,
+      "sha256": "c3e6ee0d0bab4711c60b186dc016b5b7c2ea708ca035d449ba11b2763f902e95"
+    },
+    {
+      "path": "docs/weight_size_explained.md",
+      "mode": "0o664",
+      "type": "file",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "frame_0.jpg",
+      "mode": "0o664",
+      "type": "file",
+      "size": 73997,
+      "sha256": "4a32d108d4e36622734fd9f1e09a17c32e07cd4ff9845aefe9c02272feec627e"
+    },
+    {
+      "path": "maeovd",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "maeovd/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "maeovd/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "maeovd/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 167,
+      "sha256": "9e6425e6721b5fa113ae454f5009172e9cc7e2ca34116463b6b43529b4997d6c"
+    },
+    {
+      "path": "maeovd/engine_hooks",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "maeovd/engine_hooks/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 192,
+      "sha256": "659041858264f4d04d9f93eff4694addb8cd6adc0b266617d4f8b19ffff68c72"
+    },
+    {
+      "path": "maeovd/engine_hooks/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "maeovd/engine_hooks/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 347,
+      "sha256": "870832cfe728c7a95c74541e25f2ab159e5bcbbf0c881a6cbaf75f770b6f334b"
+    },
+    {
+      "path": "maeovd/engine_hooks/__pycache__/freeze_batch_norm.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 6299,
+      "sha256": "1e271a490df1c0825816f61c7a4de02d15778126d409f1fb6e0e829def9c92bf"
+    },
+    {
+      "path": "maeovd/engine_hooks/__pycache__/tessera_trainability.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 6659,
+      "sha256": "2f2f1d08886d71e62dc80cd77facc0718e38936fd237941c4be8f19733175ccb"
+    },
+    {
+      "path": "maeovd/engine_hooks/freeze_batch_norm.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 6564,
+      "sha256": "12dc80a3cee0f03c10e56fee0dcfc0013e7402d187e436c61dac03bc0c7deeab"
+    },
+    {
+      "path": "maeovd/engine_hooks/tessera_trainability.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 6715,
+      "sha256": "59e5eb0ee3ed31124a7e1e16107e05122742fe27f2dc39c79cf7d3f0637a2d43"
+    },
+    {
+      "path": "maeovd/models",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "maeovd/models/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "maeovd/models/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "maeovd/models/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 174,
+      "sha256": "c59e28b577575432e1dcd7036a3e72430d50bf14d15532d6bdbb9becc677b669"
+    },
+    {
+      "path": "maeovd/models/detectors",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "maeovd/models/detectors/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "maeovd/models/necks",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "maeovd/models/necks/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 129,
+      "sha256": "ab6577bec3fa5b7e98d963b6fa71c906c01b82bda5c3c564ffaf4027123e717f"
+    },
+    {
+      "path": "maeovd/models/necks/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "maeovd/models/necks/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 307,
+      "sha256": "2b53d2b7839d500a00ad437074ea25debffc8fed8f70248e92f350794d543c2a"
+    },
+    {
+      "path": "maeovd/models/necks/__pycache__/tessera_pan.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 26843,
+      "sha256": "e030e9e3e64a6d719cde527ef0ef6bf0f55cb52a9a2f78aac323b286a16953b2"
+    },
+    {
+      "path": "maeovd/models/necks/tessera_pan.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 41577,
+      "sha256": "0653067dd3f7e48c47536685699f5e82d388192c7b111c398992a3359219d6b4"
+    },
+    {
+      "path": "pred.jpg",
+      "mode": "0o664",
+      "type": "file",
+      "size": 84377,
+      "sha256": "3bb48089a4626b338b753f8843fa7ef2dfe520c0cd164befbc2264e5b7895603"
+    },
+    {
+      "path": "scripts",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "scripts/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "scripts/__pycache__/detect_tessera_pan.cpython-38.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 11336,
+      "sha256": "4f41151d6588852d4a5eab8c4d6e292b562b9107553b56025c2c61a934cf4072"
+    },
+    {
+      "path": "scripts/__pycache__/detect_tessera_pan.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 11311,
+      "sha256": "74294339dc6755d034b94245954515bfed16aeb2995a5d74ebf651a1bfb13522"
+    },
+    {
+      "path": "scripts/detect_tessera_pan.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 12466,
+      "sha256": "5e908dd7cc42e3b1e6bb0921ce4fc4bac4511cfae9306c4b1840d95d3d4d1207"
+    },
+    {
+      "path": "weights",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "weights/iter_500.pth",
+      "mode": "0o664",
+      "type": "file",
+      "size": 915984564,
+      "sha256": "8aa5771cfc0305e26c7dc73202d599be048eb4a2335d6be9bb365d114615f6d5"
+    },
+    {
+      "path": "weights/iter_500_model_only.pth",
+      "mode": "0o664",
+      "type": "file",
+      "size": 474694135,
+      "sha256": "c18171f58701d44ed5d8035b691d32cc0323e386d03b32e511b49884d7c9a36a"
+    },
+    {
+      "path": "yolo_world",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 312,
+      "sha256": "a5e0e21f96b8f88d1be23fdfa1d684dabf3d14486e096fdf15099b7132699eb0"
+    },
+    {
+      "path": "yolo_world/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 409,
+      "sha256": "3437ee6b9fe01704998ea045d02b3c3eef34b3cd618f693c59af7c7db27f981e"
+    },
+    {
+      "path": "yolo_world/datasets",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/datasets/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 36,
+      "sha256": "7368739653d09ecbd77b602ff317511caa786f6220f8edf9c1e139f7747c854f"
+    },
+    {
+      "path": "yolo_world/datasets/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/datasets/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 209,
+      "sha256": "98dc6528cac3669bb0d8312255536d318193ca90c2698a0be1ef035f52ff0c54"
+    },
+    {
+      "path": "yolo_world/datasets/transformers",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/datasets/transformers/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 94,
+      "sha256": "524abd051c5dcbb859c490ca03de4f7421a4f7fa1bd436f1fbad633c5275eb1e"
+    },
+    {
+      "path": "yolo_world/datasets/transformers/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/datasets/transformers/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 293,
+      "sha256": "0cdf4629f9d882ac23da8982813dc7364dff7c5843fa8c40147377210bf5c90e"
+    },
+    {
+      "path": "yolo_world/datasets/transformers/__pycache__/mm_transforms.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 5231,
+      "sha256": "9e64d9045823138c785cb8b52c194b29cd726d917e19ab5e38b16cd584bbfafd"
+    },
+    {
+      "path": "yolo_world/datasets/transformers/mm_transforms.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 6692,
+      "sha256": "47ec97c0a52058e0c562b8818d016372902f47456825c715bfd9bc2accbab550"
+    },
+    {
+      "path": "yolo_world/models",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 173,
+      "sha256": "0668862d0eb5ff762d28c076759a795f2fec410ac79a81f8bc433043e75145e7"
+    },
+    {
+      "path": "yolo_world/models/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 296,
+      "sha256": "e976c91101e9ca1af0cf04646ccab50306a27284c35ba8c59a3aba063f665785"
+    },
+    {
+      "path": "yolo_world/models/backbones",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/backbones/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 458,
+      "sha256": "4e18c76955b6c517442b0a6bdc69aa3837f6f72650919d41f43115ac6a8da332"
+    },
+    {
+      "path": "yolo_world/models/backbones/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/backbones/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 368,
+      "sha256": "a65906f00b369d2b29a2065934246ebe710b9c1eec88ee8f65614d367849af19"
+    },
+    {
+      "path": "yolo_world/models/backbones/__pycache__/mm_backbone.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 8891,
+      "sha256": "37e7c3c738ad78e7294dbe40226c64132c617911b0b2114fe8b6c7d28c1a181f"
+    },
+    {
+      "path": "yolo_world/models/backbones/mm_backbone.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 8924,
+      "sha256": "c79f18a546cf9d0b65e9d8ee8e9532f71dafb1a24603c9bc14499e127d7bf265"
+    },
+    {
+      "path": "yolo_world/models/data_preprocessors",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/data_preprocessors/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 146,
+      "sha256": "91e5b0c1fc9986939f89a26ee7fa2b18af749066e1c298101b1591c02117c2bd"
+    },
+    {
+      "path": "yolo_world/models/data_preprocessors/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/data_preprocessors/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 285,
+      "sha256": "35cb415d392a14496fcb3a9f4a1ded577583732d227bfa12144569887c5d5272"
+    },
+    {
+      "path": "yolo_world/models/data_preprocessors/__pycache__/data_preprocessor.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 2293,
+      "sha256": "7279ee96911d4d59f53ae665b677eb6ceeb9c1ff100591af071c20ccfce7de38"
+    },
+    {
+      "path": "yolo_world/models/data_preprocessors/data_preprocessor.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 2331,
+      "sha256": "4e17fd824e0d2caccfa22683cdf4dc093c36f6c6e031a9b6838e45fb99afa68a"
+    },
+    {
+      "path": "yolo_world/models/dense_heads",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/dense_heads/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 172,
+      "sha256": "efd4ad2c516ed5a0e6ff17ba6ee518b02490e806bc92f87b51910e1c8cb660a9"
+    },
+    {
+      "path": "yolo_world/models/dense_heads/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/dense_heads/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 325,
+      "sha256": "1664b5b8bb13113f99a951e6c38df87ce1ba3e0abe967fbda7d36163c4cead8d"
+    },
+    {
+      "path": "yolo_world/models/dense_heads/__pycache__/yolo_world_head.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 22379,
+      "sha256": "96487e261bd9f958b4a8eabe7df016ab4fe185cd1bc5c52b02eeb960ca80dabe"
+    },
+    {
+      "path": "yolo_world/models/dense_heads/yolo_world_head.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 32646,
+      "sha256": "dbf4e46861bb018cf24d82226ff599913a41db21fbb25860b756fcf9c728a7da"
+    },
+    {
+      "path": "yolo_world/models/detectors",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/detectors/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 271,
+      "sha256": "41eca978cdc395e3db9ec22c1ebf8ec641efc917b58dc14a411c558ea915eb2a"
+    },
+    {
+      "path": "yolo_world/models/detectors/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/detectors/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 332,
+      "sha256": "d9f8065ec736532e55c128fc7ba586df6c4b18b372b3c91f91ac49eb44ee2353"
+    },
+    {
+      "path": "yolo_world/models/detectors/__pycache__/yolo_world.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 18027,
+      "sha256": "b3fedc7690a69c5aba4f0b98deb187129c08066732273a51ea7a0e3b9b24999f"
+    },
+    {
+      "path": "yolo_world/models/detectors/yolo_world.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 32033,
+      "sha256": "118ff0413d703cef9ac989e33409cc08d882ab5833d07da46abf21b7f8dc37d0"
+    },
+    {
+      "path": "yolo_world/models/layers",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/layers/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 585,
+      "sha256": "be16b3316da68253319634853d2d5cfa5fed81237cadc4d854fbcaa59d1c9f1a"
+    },
+    {
+      "path": "yolo_world/models/layers/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/layers/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 489,
+      "sha256": "7fcd963bdef1ee471ca079ca66285434d32cdaaa4e080b0d3533ea40acd3a7fa"
+    },
+    {
+      "path": "yolo_world/models/layers/__pycache__/yolo_bricks.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 14733,
+      "sha256": "0e7747c33144ea0f5264c61ade2f4d8940f0a48783de23ea26a908f685051e59"
+    },
+    {
+      "path": "yolo_world/models/layers/yolo_bricks.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 24713,
+      "sha256": "0d7e4c6e6b120357ac4fb2a29524ff012cbf068ecd35f8f1c19cad1ab0216840"
+    },
+    {
+      "path": "yolo_world/models/utils",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/utils/__init__.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 423,
+      "sha256": "b5fcc0faf00484c20a301e20724a4771632a1eda0279d5e3814117be62e4c375"
+    },
+    {
+      "path": "yolo_world/models/utils/__pycache__",
+      "mode": "0o775",
+      "type": "directory"
+    },
+    {
+      "path": "yolo_world/models/utils/__pycache__/__init__.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 419,
+      "sha256": "646e6fa22b85eba18cb2accc250b76c2c364d930b51825bbb3c086d469d5d471"
+    },
+    {
+      "path": "yolo_world/models/utils/__pycache__/patch_mask_utils.cpython-39.pyc",
+      "mode": "0o664",
+      "type": "file",
+      "size": 9521,
+      "sha256": "4f7c86c0efdb7f4e18adc9a2a0c625fe05566317cff681123dfd80510ecf1961"
+    },
+    {
+      "path": "yolo_world/models/utils/patch_mask_utils.py",
+      "mode": "0o664",
+      "type": "file",
+      "size": 11961,
+      "sha256": "ead507bfdb09435de0331919219d61fbf98a683debc937eb88bdaead90bf22f5"
+    }
+  ]
+}
